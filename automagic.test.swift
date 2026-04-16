@@ -1,6 +1,8 @@
 import MiniTests 
 import Foundation
 
+import MiniTests
+
 struct System {
     func parse(_ input: String) -> InferenceResult {
         let lines = input.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
@@ -27,7 +29,8 @@ struct System {
                 // Skip methods already defined in the struct body
                 let existingMethods = existing[entry.typeName] ?? []
                 guard !existingMethods.contains(match.methodName) else { continue }
-                let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType)
+                let parentExists = existing[entry.typeName] != nil
+                let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType, parentExists: parentExists)
                 // If the type was pre-existing, add it to typeOrder now (lazily, on first new function)
                 if !typeOrder.contains(entry.typeName) {
                     typeOrder.append(entry.typeName)
@@ -212,10 +215,12 @@ struct Function: Equatable {
     let name: String
     let params: [Param]
     let returnType: String?
-    init(name n: String, params p: [Param] = [], returnType r: String? = nil) {
+    let parentExists: Bool
+    init(name n: String, params p: [Param] = [], returnType r: String? = nil, parentExists e: Bool = false) {
         name = n
         params = p
         returnType = r
+        parentExists = e
     }
 }
 
@@ -367,7 +372,7 @@ test("system return only non-existent method") {
         TypeDeclaration(
             name: "A", 
             properties: [], 
-            functions: [Function(name: "call")]
+            functions: [Function(name: "call", parentExists: true)]
         )
         ,
     ])
