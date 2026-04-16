@@ -1,0 +1,1 @@
+swift -L. -lcore main.swift

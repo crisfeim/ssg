@@ -1,0 +1,1 @@
+gcc -shared -fPIC -o libcore.dylib core.c
