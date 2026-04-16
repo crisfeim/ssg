@@ -1,249 +1,289 @@
 import MiniTests 
-
 import Foundation
 
-import Foundation
 
-struct AutomagicEngine {
-	
-	func parse(_ swift: String) -> String {
-		
-		let defined = findDefinedTypes(in: swift)
-		let used = findUsedTypesOrdered(in: swift)
-		let initInfo = findInitArguments(in: swift)
-		
-		let missing = used.filter { !defined.contains($0) }
-		
-		guard !missing.isEmpty else { return swift }
-		
-		let stubs = missing.map { type -> String in
-			
-			if let props = initInfo[type] {
-				
-				let bodyLines = props.map { "let \($0.0): \($0.1)" }
-				let body = indent(bodyLines, by: 1)
-				
-				return """
-				struct \(type) {
-				\(body)
-				}
-				"""
-				
-			} else {
-				return "struct \(type) {}"
-			}
-		}
-		.joined(separator: "\n")
-		
-		return insertAfterImports(swift, stubs: stubs)
-	}
-	
-	// MARK: - Defined types
-	
-	private func findDefinedTypes(in text: String) -> Set<String> {
-		let pattern = #"\b(struct|class|enum|actor)\s+([A-Z][A-Za-z0-9_]*)"#
-		let regex = try! NSRegularExpression(pattern: pattern)
-		let range = NSRange(text.startIndex..., in: text)
-		
-		let matches = regex.matches(in: text, range: range)
-		
-		var result = Set<String>()
-		
-		for match in matches {
-			guard let r = Range(match.range(at: 2), in: text) else { continue }
-			result.insert(String(text[r]))
-		}
-		
-		return result
-	}
-	
-	// MARK: - Used types
-	
-	private func findUsedTypesOrdered(in text: String) -> [String] {
-		let pattern = #"\b([A-Z][A-Za-z0-9_]*)\s*\("#
-		let regex = try! NSRegularExpression(pattern: pattern)
-		let range = NSRange(text.startIndex..., in: text)
-		
-		let matches = regex.matches(in: text, range: range)
-		
-		var seen = Set<String>()
-		var ordered: [String] = []
-		
-		for match in matches {
-			guard let r = Range(match.range(at: 1), in: text) else { continue }
-			let name = String(text[r])
-			
-			if !seen.contains(name) {
-				seen.insert(name)
-				ordered.append(name)
-			}
-		}
-		
-		return ordered
-	}
-	
-	// MARK: - Init inference
-	
-	private func findInitArguments(in text: String) -> [String: [(String, String)]] {
-		
-		let pattern = #"\b([A-Z][A-Za-z0-9_]*)\s*\(([^)]*)\)"#
-		let regex = try! NSRegularExpression(pattern: pattern)
-		let range = NSRange(text.startIndex..., in: text)
-		
-		let matches = regex.matches(in: text, range: range)
-		
-		var result: [String: [(String, String)]] = [:]
-		
-		for match in matches {
-			
-			guard
-				let typeRange = Range(match.range(at: 1), in: text),
-				let argsRange = Range(match.range(at: 2), in: text)
-			else { continue }
-			
-			let typeName = String(text[typeRange])
-			let args = String(text[argsRange])
-			
-			let parsed = parseArgs(args)
-			
-			if !parsed.isEmpty {
-				result[typeName] = parsed
-			}
-		}
-		
-		return result
-	}
-	
-	private func parseArgs(_ args: String) -> [(String, String)] {
-		
-		return args
-			.split(separator: ",")
-			.compactMap { part in
-				
-				let clean = part.trimmingCharacters(in: .whitespaces)
-				
-				guard let colon = clean.firstIndex(of: ":") else { return nil }
-				
-				let label = String(clean[..<colon])
-					.trimmingCharacters(in: .whitespaces)
-				
-				let value = String(clean[clean.index(after: colon)...])
-					.trimmingCharacters(in: .whitespaces)
-				
-				let type = inferType(from: value)
-				
-				return (label, type)
-			}
-	}
-	
-	private func inferType(from value: String) -> String {
-		
-		if value.hasPrefix("\"") { return "String" }
-		if value == "true" || value == "false" { return "Bool" }
-		if value.contains(".") { return "Double" }
-		if Int(value) != nil { return "Int" }
-		
-		return "Any"
-	}
-	
-	// MARK: - Indentation
-	
-	private func indent(_ lines: [String], by level: Int) -> String {
-		let pad = String(repeating: "\t", count: level)
-		
-		return lines
-			.map { pad + $0 }
-			.joined(separator: "\n")
-	}
-	
-	// MARK: - Output
-	
-	private func insertAfterImports(_ text: String, stubs: String) -> String {
-		
-		let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
-		
-		var result: [String] = []
-		var inserted = false
-		
-		for line in lines {
-			
-			if !inserted && !line.starts(with: "import") {
-				result.append(stubs)
-				inserted = true
-			}
-			
-			result.append(String(line))
-		}
-		
-		if !inserted {
-			result.append(stubs)
-		}
-		
-		return result.joined(separator: "\n")
-	}
+struct System {
+    func parse(_ input: String) -> InferenceResult {
+        let lines = input.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        
+        var typeName: String? = nil
+        var properties: [Param] = []
+        var functions: [Function] = []
+        
+        for line in lines {
+            // Match: let sut = TypeName(...)
+            if let match = matchInstantiation(line) {
+                typeName = match.typeName
+                properties = match.params
+            }
+            // Match: let r: ReturnType = sut.methodName(...) OR sut.methodName(...)
+            else if let match = matchMethodCall(line) {
+                functions.append(Function(name: match.methodName, params: match.params, returnType: match.returnType))
+            }
+        }
+        
+        guard let name = typeName else {
+            return InferenceResult(types: [])
+        }
+        
+        let decl = TypeDeclaration(name: name, properties: properties, functions: functions)
+        return InferenceResult(types: [decl])
+    }
+    
+    // MARK: - Matching helpers
+    private struct InstantiationMatch {
+        let typeName: String
+        let params: [Param]
+    }
+    
+    private struct MethodCallMatch {
+        let methodName: String
+        let params: [Param]
+        let returnType: String?
+    }
+    
+    /// Matches: let sut = TypeName(args...)
+    private func matchInstantiation(_ line: String) -> InstantiationMatch? {
+        // Pattern: let <varname> = <TypeName>(<args>)
+        let pattern = #"^let\s+\w+\s*=\s*([A-Z]\w*)\((.*)\)\s*$"#
+        guard let match = firstRegexMatch(pattern: pattern, in: line),
+              match.count >= 3 else { return nil }
+        let typeName = match[1]
+        let argsString = match[2]
+        let params = parseArgs(argsString)
+        return InstantiationMatch(typeName: typeName, params: params)
+    }
+    
+    /// Matches:
+    ///   sut.methodName(args...)
+    ///   let r: ReturnType = sut.methodName(args...)
+    private func matchMethodCall(_ line: String) -> MethodCallMatch? {
+        // With return type: let <var>: <Type> = sut.<method>(<args>)
+        let withReturn = #"^let\s+\w+\s*:\s*(\w+)\s*=\s*\w+\.(\w+)\((.*)\)\s*$"#
+        if let match = firstRegexMatch(pattern: withReturn, in: line), match.count >= 4 {
+            let returnType = match[1]
+            let methodName = match[2]
+            let argsString = match[3]
+            let params = parseArgs(argsString)
+            return MethodCallMatch(methodName: methodName, params: params, returnType: returnType)
+        }
+        
+        // Without return type: sut.<method>(<args>)
+        let noReturn = #"^\w+\.(\w+)\((.*)\)\s*$"#
+        if let match = firstRegexMatch(pattern: noReturn, in: line), match.count >= 3 {
+            let methodName = match[1]
+            let argsString = match[2]
+            let params = parseArgs(argsString)
+            return MethodCallMatch(methodName: methodName, params: params, returnType: nil)
+        }
+        
+        return nil
+    }
+    
+    // MARK: - Argument parsing
+    
+    /// Splits top-level arguments (respects nested parentheses) and infers types
+    private func parseArgs(_ argsString: String) -> [Param] {
+        let trimmed = argsString.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return [] }
+        
+        let rawArgs = splitTopLevel(trimmed)
+        return rawArgs.map { inferParam($0.trimmingCharacters(in: .whitespaces)) }
+    }
+    
+    /// Split by commas, ignoring commas inside nested parentheses
+    private func splitTopLevel(_ s: String) -> [String] {
+        var result: [String] = []
+        var depth = 0
+        var current = ""
+        for ch in s {
+            if ch == "(" { depth += 1 }
+            else if ch == ")" { depth -= 1 }
+            if ch == "," && depth == 0 {
+                result.append(current)
+                current = ""
+            } else {
+                current.append(ch)
+            }
+        }
+        if !current.isEmpty { result.append(current) }
+        return result
+    }
+    
+    /// Given a raw argument token like `b: false` or `""` infer label and type
+    private func inferParam(_ arg: String) -> Param {
+        // Check for label: value  (e.g. "b: false", "c: 0")
+        // But need to handle no-label case (e.g. `""`, `0`, `Custom()`)
+        let labelPattern = #"^(\w+)\s*:\s*(.+)$"#
+        if let match = firstRegexMatch(pattern: labelPattern, in: arg), match.count >= 3 {
+            let label = match[1]
+            let value = match[2].trimmingCharacters(in: .whitespaces)
+            return Param(label, inferType(value))
+        } else {
+            return Param(nil, inferType(arg))
+        }
+    }
+    
+    /// Infer Swift type from a literal or constructor expression
+    private func inferType(_ value: String) -> String {
+        // String literal: "" or "something"
+        if value.hasPrefix("\"") { return "String" }
+        // Bool literals
+        if value == "true" || value == "false" { return "Bool" }
+        // Double literal: contains a dot and is numeric
+        if value.contains("."), Double(value) != nil { return "Double" }
+        // Int literal
+        if Int(value) != nil { return "Int" }
+        // Constructor call: TypeName(...) → extract TypeName
+        let ctorPattern = #"^([A-Z]\w*)\(.*\)$"#
+        if let match = firstRegexMatch(pattern: ctorPattern, in: value), match.count >= 2 {
+            return match[1]
+        }
+        // Fallback: treat as type name directly
+        return value
+    }
+    
+    // MARK: - Regex utility
+    
+    private func firstRegexMatch(pattern: String, in string: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let range = NSRange(string.startIndex..., in: string)
+        guard let match = regex.firstMatch(in: string, range: range) else { return nil }
+        return (0..<match.numberOfRanges).map { i -> String in
+            let r = match.range(at: i)
+            if let swiftRange = Range(r, in: string) {
+                return String(string[swiftRange])
+            }
+            return ""
+        }
+    }
 }
 
-test("engine creates missing class") {
-	let swiftcode = """
-	test("some test") {
-		let sut = Unexistent()
-	}
-	"""
-	
-	let sut = AutomagicEngine()
-	let result = sut.parse(swiftcode)
-	let expected = """
-	struct Unexistent {}
-	test("some test") {
-		let sut = Unexistent()
-	}
-	"""
-	
+// MARK: - Data types (as provided)
+
+struct InferenceResult: Equatable {
+    let types: [TypeDeclaration]
+}
+struct TypeDeclaration: Equatable {
+    let name: String
+    let properties: [Param]
+    let functions: [Function]
+}
+struct Param: Equatable {
+    let label: String?
+    let type: String
+    init(_ l: String?, _ t: String) {
+        label = l
+        type = t
+    }
+}
+struct Function: Equatable {
+    let name: String
+    let params: [Param]
+    let returnType: String?
+    init(name n: String, params p: [Param] = [], returnType r: String? = nil) {
+        name = n
+        params = p
+        returnType = r
+    }
+}
+
+test("system returns struct with no parameters in init") {
+	let sut = System()
+	let input = #"let sut = Some()"#
+	let result = sut.parse(input)
+	let expected = InferenceResult(types: [
+		TypeDeclaration(name: "Some", properties: [], functions: [])
+	])
 	assertEqual(result, expected)
 }
 
-test("engine creates more than a single missing class") {
-	let swiftcode = """
-	test("some test") {
-		let sut   = Unexistent()
-		let sut_2 = Another()
-	}
-	"""
-	
-	let sut = AutomagicEngine()
-	let result = sut.parse(swiftcode)
-	let expected = """
-	struct Unexistent {}
-	struct Another {}
-	test("some test") {
-		let sut   = Unexistent()
-		let sut_2 = Another()
-	}
-	"""
-	
+test("system returns struct with explicit parameters in init") {
+	let sut = System()
+	let input = #"let sut = Some("", b: false, c: 0, d: 0.0, t: Custom())"#
+	let result = sut.parse(input)
+	let expected = InferenceResult(types: [
+		TypeDeclaration(name: "Some", properties: [
+			Param(nil,"String"), 
+			Param("b","Bool"), 
+			Param("c", "Int"), 
+			Param("d", "Double"),
+			Param("t", "Custom")
+		], functions: [])
+	])
 	assertEqual(result, expected)
 }
 
-test("engine creates missing object with init with primitives") {
-	let swiftcode = """
-	test("some test") {
-		let sut = Unexistent(a: "", b: 0, c: 0.0, d: false)
-	}
+test("system returns method with no parameters & no return type") {
+	let sut = System()
+	let input = """
+	let sut = Some()
+	sut.call()
+	"
 	"""
-	
-	let sut = AutomagicEngine()
-	let result = sut.parse(swiftcode)
-	let expected = """
-	struct Unexistent {
-		let a: String
-		let b: Int
-		let c: Double
-		let d: Bool
-	}
-	test("some test") {
-		let sut = Unexistent(a: "", b: 0, c: 0.0, d: false)
-	}
-	"""
-	
+	let result = sut.parse(input)
+	let expected = InferenceResult(types: [
+		TypeDeclaration(name: "Some", properties: [], functions: [Function(name: "call")])
+	])
 	assertEqual(result, expected)
 }
+
+test("system returns method with parameters & no return type") {
+	let sut = System()
+	let input = """
+	let sut = Some()
+	sut.call("", b: false, c: 0, d: 0.0, t: Custom())
+	"
+	"""
+	let result = sut.parse(input)
+	let expected = InferenceResult(types: [
+		TypeDeclaration(
+			name: "Some", 
+			properties: [], 
+			functions: [
+				Function(
+					name: "call", 
+					params: [
+						Param(nil,"String"), 
+						Param("b","Bool"), 
+						Param("c", "Int"), 
+						Param("d", "Double"),
+						Param("t", "Custom")
+					]
+				)
+			]
+		)
+	])
+	assertEqual(result, expected)
+}
+
+test("system returns method with parameters & return type") {
+	let sut = System()
+	let input = """
+	let sut = Some()
+	let r: String = sut.call("", b: false, c: 0, d: 0.0, t: Custom())
+	"
+	"""
+	let result = sut.parse(input)
+	let expected = InferenceResult(types: [
+		TypeDeclaration(
+			name: "Some", 
+			properties: [], 
+			functions: [
+				Function(
+					name: "call", 
+					params: [
+						Param(nil,"String"), 
+						Param("b", "Bool"),
+						Param("c", "Int"), 
+						Param("d", "Double"),
+						Param("t", "Custom")
+					],
+					returnType: "String"
+				)
+			]
+		)
+	])
+	assertEqual(result, expected)
+}
+
