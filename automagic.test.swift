@@ -15,10 +15,10 @@ struct System {
         
         for line in lines {
             if let match = matchInstantiation(line) {
-                // Skip types that are already declared in source
-                guard existing[match.typeName] == nil else { continue }
+                // Always track var→type so method calls can be resolved
                 varToType.append((match.varName, match.typeName, match.params))
-                if !typeOrder.contains(match.typeName) {
+                // Only pre-register in typeOrder if the type is not already declared
+                if existing[match.typeName] == nil && !typeOrder.contains(match.typeName) {
                     typeOrder.append(match.typeName)
                     typeFunctions[match.typeName] = []
                 }
@@ -28,6 +28,10 @@ struct System {
                 let existingMethods = existing[entry.typeName] ?? []
                 guard !existingMethods.contains(match.methodName) else { continue }
                 let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType)
+                // If the type was pre-existing, add it to typeOrder now (lazily, on first new function)
+                if !typeOrder.contains(entry.typeName) {
+                    typeOrder.append(entry.typeName)
+                }
                 typeFunctions[entry.typeName, default: []].append(fn)
             }
         }
@@ -345,5 +349,27 @@ test("system doesn't return existent structure") {
     """
     let result = sut.parse(input)
     let expected = InferenceResult(types: [])
+    assertEqual(result, expected)
+}
+
+
+test("system return only non-existent method") {
+    let sut = System()
+    let input = """
+    struct A {
+        func some() {}
+    }
+    let a = A()
+    a.call()
+    """
+    let result = sut.parse(input)
+    let expected = InferenceResult(types: [
+        TypeDeclaration(
+            name: "A", 
+            properties: [], 
+            functions: [Function(name: "call")]
+        )
+        ,
+    ])
     assertEqual(result, expected)
 }
