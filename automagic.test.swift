@@ -202,7 +202,7 @@ test("engine creates missing class") {
 	assertEqual(result, expected)
 }
 
-test("engine create more than a single missing class") {
+test("engine creates more than a single missing class") {
 	let swiftcode = """
 	test("some test") {
 		let sut   = Unexistent()
