@@ -1,7 +1,6 @@
 import MiniTests 
 import Foundation
 
-
 struct System {
     func parse(_ input: String) -> InferenceResult {
         let lines = input.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
@@ -139,8 +138,8 @@ struct System {
         if let match = firstRegexMatch(pattern: ctorPattern, in: value), match.count >= 2 {
             return match[1]
         }
-        // Fallback: treat as type name directly
-        return value
+    
+        return "Any"
     }
     
     // MARK: - Regex utility
