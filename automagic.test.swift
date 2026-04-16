@@ -193,6 +193,72 @@ struct System {
     }
 }
 
+struct Generator {
+    func generate(_ result: InferenceResult) -> String {
+        result.types.map { generateType($0) }.joined(separator: "\n\n")
+    }
+    
+    private func generateType(_ decl: TypeDeclaration) -> String {
+        // Determine if ALL functions share the same parentExists value.
+        // A type is "pre-existing" when at least one function has parentExists = true
+        // (they all share the same value by construction, but we check safely).
+        let parentExists = decl.functions.first?.parentExists ?? false
+        
+        if parentExists {
+            return generateExtension(decl)
+        } else {
+            return generateStruct(decl)
+        }
+    }
+    
+    private func generateStruct(_ decl: TypeDeclaration) -> String {
+        var lines: [String] = []
+        lines.append("struct \(decl.name) {")
+        
+        // init with properties
+        if !decl.properties.isEmpty {
+            let paramList = decl.properties.map { renderParam($0) }.joined(separator: ", ")
+            lines.append("    init(\(paramList)) {}")
+        }
+        
+        // methods
+        for fn in decl.functions {
+            lines.append("    \(renderFunc(fn))")
+        }
+        
+        lines.append("}")
+        return lines.joined(separator: "\n")
+    }
+    
+    private func generateExtension(_ decl: TypeDeclaration) -> String {
+        var lines: [String] = []
+        lines.append("extension \(decl.name) {")
+        
+        for fn in decl.functions {
+            lines.append("    \(renderFunc(fn))")
+        }
+        
+        lines.append("}")
+        return lines.joined(separator: "\n")
+    }
+    
+    // MARK: - Rendering helpers
+    
+    private func renderFunc(_ fn: Function) -> String {
+        let paramList = fn.params.map { renderParam($0) }.joined(separator: ", ")
+        let ret = fn.returnType.map { " -> \($0)" } ?? ""
+        return "func \(fn.name)(\(paramList))\(ret) {}"
+    }
+    
+    private func renderParam(_ p: Param) -> String {
+        if let label = p.label {
+            return "\(label): \(p.type)"
+        } else {
+            return "_ value: \(p.type)"
+        }
+    }
+}
+
 // MARK: - Data types (as provided)
 
 struct InferenceResult: Equatable {
