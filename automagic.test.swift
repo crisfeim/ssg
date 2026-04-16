@@ -5,35 +5,72 @@ struct System {
     func parse(_ input: String) -> InferenceResult {
         let lines = input.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
         
-        // varName → (typeName, properties)
+        // --- Pre-pass: collect already-declared structs and their methods ---
+        let existing = collectExistingDeclarations(lines)
+        
+        // --- Main pass ---
         var varToType: [(varName: String, typeName: String, properties: [Param])] = []
-        // typeName → [Function]
         var typeFunctions: [String: [Function]] = [:]
-        // insertion order of type names
         var typeOrder: [String] = []
         
         for line in lines {
             if let match = matchInstantiation(line) {
+                // Skip types that are already declared in source
+                guard existing[match.typeName] == nil else { continue }
                 varToType.append((match.varName, match.typeName, match.params))
                 if !typeOrder.contains(match.typeName) {
                     typeOrder.append(match.typeName)
                     typeFunctions[match.typeName] = []
                 }
             } else if let match = matchMethodCall(line) {
-                // find which type the receiver variable belongs to
-                if let entry = varToType.first(where: { $0.varName == match.receiverVar }) {
-                    let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType)
-                    typeFunctions[entry.typeName, default: []].append(fn)
-                }
+                guard let entry = varToType.first(where: { $0.varName == match.receiverVar }) else { continue }
+                // Skip methods already defined in the struct body
+                let existingMethods = existing[entry.typeName] ?? []
+                guard !existingMethods.contains(match.methodName) else { continue }
+                let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType)
+                typeFunctions[entry.typeName, default: []].append(fn)
             }
         }
         
-        let decls = typeOrder.map { typeName -> TypeDeclaration in
+        // Only emit a TypeDeclaration if it has inferred functions (or was not pre-existing)
+        let decls = typeOrder.compactMap { typeName -> TypeDeclaration? in
             let props = varToType.first(where: { $0.typeName == typeName })?.properties ?? []
-            return TypeDeclaration(name: typeName, properties: props, functions: typeFunctions[typeName] ?? [])
+            let fns = typeFunctions[typeName] ?? []
+            // If the type was already declared AND has no new functions, drop it
+            if existing[typeName] != nil && fns.isEmpty { return nil }
+            return TypeDeclaration(name: typeName, properties: props, functions: fns)
         }
         
         return InferenceResult(types: decls)
+    }
+    
+    /// First pass: parse `struct Name { func f() {} ... }` blocks.
+    /// Returns a dict of typeName → Set of already-defined method names.
+    private func collectExistingDeclarations(_ lines: [String]) -> [String: Set<String>] {
+        var result: [String: Set<String>] = [:]
+        var currentStruct: String? = nil
+        var braceDepth = 0
+        
+        for line in lines {
+            // Detect struct declaration
+            if let match = firstRegexMatch(pattern: #"^struct\s+(\w+)"#, in: line), match.count >= 2 {
+                currentStruct = match[1]
+                result[match[1]] = []
+            }
+            // Track brace depth to know when we leave the struct body
+            let opens  = line.filter { $0 == "{" }.count
+            let closes = line.filter { $0 == "}" }.count
+            braceDepth += opens - closes
+            if braceDepth <= 0 { currentStruct = nil; braceDepth = 0 }
+            
+            // Detect func declarations inside the struct
+            if let s = currentStruct,
+               let match = firstRegexMatch(pattern: #"^func\s+(\w+)\s*\("#, in: line),
+               match.count >= 2 {
+                result[s, default: []].insert(match[1])
+            }
+        }
+        return result
     }
     
     // MARK: - Matching helpers
@@ -300,3 +337,13 @@ test("system returns multiple structures") {
 	assertEqual(result, expected)
 }
 
+test("system doesn't return existent structure") {
+    let sut = System()
+    let input = """
+    struct A {}
+    let a = A()
+    """
+    let result = sut.parse(input)
+    let expected = InferenceResult(types: [])
+    assertEqual(result, expected)
+}
