@@ -5,77 +5,68 @@ struct System {
     func parse(_ input: String) -> InferenceResult {
         let lines = input.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
         
-        var typeName: String? = nil
-        var properties: [Param] = []
-        var functions: [Function] = []
+        // varName → (typeName, properties)
+        var varToType: [(varName: String, typeName: String, properties: [Param])] = []
+        // typeName → [Function]
+        var typeFunctions: [String: [Function]] = [:]
+        // insertion order of type names
+        var typeOrder: [String] = []
         
         for line in lines {
-            // Match: let sut = TypeName(...)
             if let match = matchInstantiation(line) {
-                typeName = match.typeName
-                properties = match.params
-            }
-            // Match: let r: ReturnType = sut.methodName(...) OR sut.methodName(...)
-            else if let match = matchMethodCall(line) {
-                functions.append(Function(name: match.methodName, params: match.params, returnType: match.returnType))
+                varToType.append((match.varName, match.typeName, match.params))
+                if !typeOrder.contains(match.typeName) {
+                    typeOrder.append(match.typeName)
+                    typeFunctions[match.typeName] = []
+                }
+            } else if let match = matchMethodCall(line) {
+                // find which type the receiver variable belongs to
+                if let entry = varToType.first(where: { $0.varName == match.receiverVar }) {
+                    let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType)
+                    typeFunctions[entry.typeName, default: []].append(fn)
+                }
             }
         }
         
-        guard let name = typeName else {
-            return InferenceResult(types: [])
+        let decls = typeOrder.map { typeName -> TypeDeclaration in
+            let props = varToType.first(where: { $0.typeName == typeName })?.properties ?? []
+            return TypeDeclaration(name: typeName, properties: props, functions: typeFunctions[typeName] ?? [])
         }
         
-        let decl = TypeDeclaration(name: name, properties: properties, functions: functions)
-        return InferenceResult(types: [decl])
+        return InferenceResult(types: decls)
     }
     
     // MARK: - Matching helpers
+    
     private struct InstantiationMatch {
+        let varName: String
         let typeName: String
         let params: [Param]
     }
     
     private struct MethodCallMatch {
+        let receiverVar: String
         let methodName: String
         let params: [Param]
         let returnType: String?
     }
     
-    /// Matches: let sut = TypeName(args...)
     private func matchInstantiation(_ line: String) -> InstantiationMatch? {
-        // Pattern: let <varname> = <TypeName>(<args>)
-        let pattern = #"^let\s+\w+\s*=\s*([A-Z]\w*)\((.*)\)\s*$"#
+        let pattern = #"^let\s+(\w+)\s*=\s*([A-Z]\w*)\((.*)\)\s*$"#
         guard let match = firstRegexMatch(pattern: pattern, in: line),
-              match.count >= 3 else { return nil }
-        let typeName = match[1]
-        let argsString = match[2]
-        let params = parseArgs(argsString)
-        return InstantiationMatch(typeName: typeName, params: params)
+              match.count >= 4 else { return nil }
+        return InstantiationMatch(varName: match[1], typeName: match[2], params: parseArgs(match[3]))
     }
     
-    /// Matches:
-    ///   sut.methodName(args...)
-    ///   let r: ReturnType = sut.methodName(args...)
     private func matchMethodCall(_ line: String) -> MethodCallMatch? {
-        // With return type: let <var>: <Type> = sut.<method>(<args>)
-        let withReturn = #"^let\s+\w+\s*:\s*(\w+)\s*=\s*\w+\.(\w+)\((.*)\)\s*$"#
-        if let match = firstRegexMatch(pattern: withReturn, in: line), match.count >= 4 {
-            let returnType = match[1]
-            let methodName = match[2]
-            let argsString = match[3]
-            let params = parseArgs(argsString)
-            return MethodCallMatch(methodName: methodName, params: params, returnType: returnType)
+        let withReturn = #"^let\s+\w+\s*:\s*(\w+)\s*=\s*(\w+)\.(\w+)\((.*)\)\s*$"#
+        if let match = firstRegexMatch(pattern: withReturn, in: line), match.count >= 5 {
+            return MethodCallMatch(receiverVar: match[2], methodName: match[3], params: parseArgs(match[4]), returnType: match[1])
         }
-        
-        // Without return type: sut.<method>(<args>)
-        let noReturn = #"^\w+\.(\w+)\((.*)\)\s*$"#
-        if let match = firstRegexMatch(pattern: noReturn, in: line), match.count >= 3 {
-            let methodName = match[1]
-            let argsString = match[2]
-            let params = parseArgs(argsString)
-            return MethodCallMatch(methodName: methodName, params: params, returnType: nil)
+        let noReturn = #"^(\w+)\.(\w+)\((.*)\)\s*$"#
+        if let match = firstRegexMatch(pattern: noReturn, in: line), match.count >= 4 {
+            return MethodCallMatch(receiverVar: match[1], methodName: match[2], params: parseArgs(match[3]), returnType: nil)
         }
-        
         return nil
     }
     
@@ -138,8 +129,8 @@ struct System {
         if let match = firstRegexMatch(pattern: ctorPattern, in: value), match.count >= 2 {
             return match[1]
         }
-    
-        return "Any"
+        // Fallback: treat as type name directly
+        return value
     }
     
     // MARK: - Regex utility
@@ -282,6 +273,29 @@ test("system returns method with parameters & return type") {
 				)
 			]
 		)
+	])
+	assertEqual(result, expected)
+}
+
+
+test("system returns multiple structures") {
+	let sut = System()
+    let input = """
+    let a = A()
+    let b = B()
+    """
+	let result = sut.parse(input)
+	let expected = InferenceResult(types: [
+		TypeDeclaration(
+			name: "A", 
+			properties: [], 
+			functions: []
+		),
+		TypeDeclaration(
+			name: "B", 
+			properties: [], 
+			functions: []
+		),
 	])
 	assertEqual(result, expected)
 }
