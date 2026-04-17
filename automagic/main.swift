@@ -41,8 +41,6 @@ do {
     exit(1)
 }
 
-import Foundation
-
 struct System {
     func parse(_ input: String) -> InferenceResult {
         let lines = input.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
@@ -100,9 +98,9 @@ struct System {
         
         for line in lines {
             // Detect struct declaration
-            if let match = firstRegexMatch(pattern: #"^struct\s+(\w+)"#, in: line), match.count >= 2 {
+            if let match = firstRegexMatch(pattern: #"^(?:struct|extension)\s+(\w+)"#, in: line), match.count >= 2 {
                 currentStruct = match[1]
-                result[match[1]] = []
+                if result[match[1]] == nil { result[match[1]] = [] }
             }
             // Track brace depth to know when we leave the struct body
             let opens  = line.filter { $0 == "{" }.count

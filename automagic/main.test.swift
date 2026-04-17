@@ -58,9 +58,9 @@ struct System {
         
         for line in lines {
             // Detect struct declaration
-            if let match = firstRegexMatch(pattern: #"^struct\s+(\w+)"#, in: line), match.count >= 2 {
+            if let match = firstRegexMatch(pattern: #"^(?:struct|extension)\s+(\w+)"#, in: line), match.count >= 2 {
                 currentStruct = match[1]
-                result[match[1]] = []
+                if result[match[1]] == nil { result[match[1]] = [] }
             }
             // Track brace depth to know when we leave the struct body
             let opens  = line.filter { $0 == "{" }.count
@@ -464,5 +464,49 @@ test("real world case") {
             Param("text", "String")
         ], functions: [])
     ])
+    assertEqual(result, expected)
+}
+
+test("methods defined in extension are not inferred") {
+    let sut = System()
+    
+    let input = """
+    extension A {
+        func call() {}
+    }
+
+    let a = A()
+    a.call()
+    """
+    
+    let result = sut.parse(input)
+    
+    let expected = InferenceResult(types: [])
+    
+    assertEqual(result, expected)
+}
+
+  test("some testing") {
+    let sut = System()
+    let input = """
+    struct VimEngine {
+        func apply(_ value: String, to: Any) -> VimState {}
+    }
+    struct VimState {
+        init(x: Int, text: String) {}
+    }
+    extension VimEngine {
+        func call() {}
+    }i
+    let sut = VimEngine()
+    let initial = VimState(x: 1, text: "hello")
+    let expected = VimState(x: 2, text: "hello")
+    let newState: VimState = sut.apply("l", to: initial)
+    sut.call()
+    """
+        
+    let result = sut.parse(input)
+        
+    let expected = InferenceResult(types: [])
     assertEqual(result, expected)
 }
