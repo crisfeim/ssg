@@ -1,21 +1,3 @@
-struct NSRange {
-    init(_ value: Any, in: Any) {}
-}
-
-struct Some {
-}
-
-extension System {
-    func call() {}
-    func call(_ value: String, b: Bool, c: Int, d: Double, t: Custom) {}
-    func call(_ value: String, b: Bool, c: Int, d: Double, t: Custom) -> String {}
-    func apply(_ value: String, to: Any) -> VimState {}
-    func apply(_ value: String, to: Any) -> VimState {}
-    func call() {}
-}
-
-struct B {
-}
 import MiniTests 
 import Foundation
 
@@ -26,28 +8,26 @@ struct System {
         // --- Pre-pass: collect already-declared structs and their methods ---
         let existing = collectExistingDeclarations(lines)
         
-        // --- Main pass ---
+        // Reemplaza la declaración de varToType y el for loop:
         var varToType: [(varName: String, typeName: String, properties: [Param])] = []
+        var varTypeContext: [String: String] = [:]  // NEW
         var typeFunctions: [String: [Function]] = [:]
         var typeOrder: [String] = []
         
         for line in lines {
             if let match = matchInstantiation(line) {
-                // Always track var→type so method calls can be resolved
                 varToType.append((match.varName, match.typeName, match.params))
-                // Only pre-register in typeOrder if the type is not already declared
+                varTypeContext[match.varName] = match.typeName  // NEW
                 if existing[match.typeName] == nil && !typeOrder.contains(match.typeName) {
                     typeOrder.append(match.typeName)
                     typeFunctions[match.typeName] = []
                 }
-            } else if let match = matchMethodCall(line) {
+            } else if let match = matchMethodCall(line, context: varTypeContext) {  // CHANGED
                 guard let entry = varToType.first(where: { $0.varName == match.receiverVar }) else { continue }
-                // Skip methods already defined in the struct body
                 let existingMethods = existing[entry.typeName] ?? []
                 guard !existingMethods.contains(match.methodName) else { continue }
                 let parentExists = existing[entry.typeName] != nil
                 let fn = Function(name: match.methodName, params: match.params, returnType: match.returnType, parentExists: parentExists)
-                // If the type was pre-existing, add it to typeOrder now (lazily, on first new function)
                 if !typeOrder.contains(entry.typeName) {
                     typeOrder.append(entry.typeName)
                 }
@@ -65,6 +45,18 @@ struct System {
         }
         
         return InferenceResult(types: decls)
+    }
+    
+    private func matchMethodCall(_ line: String, context: [String: String]) -> MethodCallMatch? {
+        let withReturn = #"^let\s+\w+\s*:\s*(\w+)\s*=\s*(\w+)\.(\w+)\((.*)\)\s*$"#
+        if let match = firstRegexMatch(pattern: withReturn, in: line), match.count >= 5 {
+            return MethodCallMatch(receiverVar: match[2], methodName: match[3], params: parseArgs(match[4], context: context), returnType: match[1])
+        }
+        let noReturn = #"^(\w+)\.(\w+)\((.*)\)\s*$"#
+        if let match = firstRegexMatch(pattern: noReturn, in: line), match.count >= 4 {
+            return MethodCallMatch(receiverVar: match[1], methodName: match[2], params: parseArgs(match[3], context: context), returnType: nil)
+        }
+        return nil
     }
     
     /// First pass: parse `struct Name { func f() {} ... }` blocks.
@@ -133,13 +125,13 @@ struct System {
     // MARK: - Argument parsing
     
     /// Splits top-level arguments (respects nested parentheses) and infers types
-    private func parseArgs(_ argsString: String) -> [Param] {
+    private func parseArgs(_ argsString: String, context: [String: String] = [:]) -> [Param] {
         let trimmed = argsString.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return [] }
-        
         let rawArgs = splitTopLevel(trimmed)
-        return rawArgs.map { inferParam($0.trimmingCharacters(in: .whitespaces)) }
+        return rawArgs.map { inferParam($0.trimmingCharacters(in: .whitespaces), context: context) }
     }
+    
     
     /// Split by commas, ignoring commas inside nested parentheses
     private func splitTopLevel(_ s: String) -> [String] {
@@ -161,38 +153,30 @@ struct System {
     }
     
     /// Given a raw argument token like `b: false` or `""` infer label and type
-    private func inferParam(_ arg: String) -> Param {
-        // Check for label: value  (e.g. "b: false", "c: 0")
-        // But need to handle no-label case (e.g. `""`, `0`, `Custom()`)
+    private func inferParam(_ arg: String, context: [String: String] = [:]) -> Param {
         let labelPattern = #"^(\w+)\s*:\s*(.+)$"#
         if let match = firstRegexMatch(pattern: labelPattern, in: arg), match.count >= 3 {
             let label = match[1]
             let value = match[2].trimmingCharacters(in: .whitespaces)
-            return Param(label, inferType(value))
+            return Param(label, inferType(value, context: context))
         } else {
-            return Param(nil, inferType(arg))
+            return Param(nil, inferType(arg, context: context))
         }
-    }
+    }    
     
     /// Infer Swift type from a literal or constructor expression
-    private func inferType(_ value: String) -> String {
-        // String literal: "" or "something"
+    private func inferType(_ value: String, context: [String: String] = [:]) -> String {
         if value.hasPrefix("\"") { return "String" }
-        // Bool literals
         if value == "true" || value == "false" { return "Bool" }
-        // Double literal: contains a dot and is numeric
         if value.contains("."), Double(value) != nil { return "Double" }
-        // Int literal
         if Int(value) != nil { return "Int" }
-        // Constructor call: TypeName(...) → extract TypeName
         let ctorPattern = #"^([A-Z]\w*)\(.*\)$"#
         if let match = firstRegexMatch(pattern: ctorPattern, in: value), match.count >= 2 {
             return match[1]
         }
-        
+        if let resolved = context[value] { return resolved }  // NEW
         return "Any"
-    }
-    
+    }    
     // MARK: - Regex utility
     
     private func firstRegexMatch(pattern: String, in string: String) -> [String]? {
@@ -485,7 +469,7 @@ test("real world case") {
         TypeDeclaration(name: "VimEngine", properties: [], functions: [
             Function(name: "apply", params: [
                 Param(nil, "String"),
-                Param("to", "Any")
+                Param("to", "VimState")
             ], returnType: "VimState")
         ]),
         TypeDeclaration(name: "VimState", properties: [
@@ -538,4 +522,39 @@ test("methods defined in extension are not inferred") {
         
     let expected = InferenceResult(types: [])
     assertEqual(result, expected)
+}
+
+test("resolves variable type from previous instantiation") {
+    let sut = System()
+    let input = """
+    let initial = VimState(x: 1, text: "hello")
+    let engine = VimEngine()
+    engine.apply(initial)
+    """
+    let result = sut.parse(input)
+    let expected = InferenceResult(types: [
+        TypeDeclaration(name: "VimState", properties: [
+            Param("x", "Int"),
+            Param("text", "String")
+        ], functions: []),
+        TypeDeclaration(name: "VimEngine", properties: [], functions: [
+            Function(name: "apply", params: [Param(nil, "VimState")])
+        ])
+    ])
+    assertEqual(result, expected)
+}
+
+test("resolves variable type with label") {
+    let sut = System()
+    let input = """
+    let state = VimState(x: 1, text: "hello")
+    let engine = VimEngine()
+    engine.apply("l", to: state)
+    """
+    let result = sut.parse(input)
+    // to: debería ser VimState, no Any
+    let applyFn = result.types
+        .first { $0.name == "VimEngine" }?
+        .functions.first { $0.name == "apply" }
+    assertEqual(applyFn?.params[1], Param("to", "VimState"))
 }
