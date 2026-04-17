@@ -253,10 +253,21 @@ struct Generator {
         var lines: [String] = []
         lines.append("struct \(decl.name) {")
         
-        // init with properties
+        // Stored properties
+        for prop in decl.properties {
+            let name = prop.label ?? "value"
+            lines.append("    let \(name): \(prop.type)")
+        }
+        
+        // init with self-assignments
         if !decl.properties.isEmpty {
             let paramList = decl.properties.map { renderParam($0) }.joined(separator: ", ")
-            lines.append("    init(\(paramList)) {}")
+            lines.append("    init(\(paramList)) {")
+            for prop in decl.properties {
+                let name = prop.label ?? "value"
+                lines.append("        self.\(name) = \(name)")
+            }
+            lines.append("    }")
         }
         
         // methods

@@ -1,3 +1,21 @@
+struct NSRange {
+    init(_ value: Any, in: Any) {}
+}
+
+struct Some {
+}
+
+extension System {
+    func call() {}
+    func call(_ value: String, b: Bool, c: Int, d: Double, t: Custom) {}
+    func call(_ value: String, b: Bool, c: Int, d: Double, t: Custom) -> String {}
+    func apply(_ value: String, to: Any) -> VimState {}
+    func apply(_ value: String, to: Any) -> VimState {}
+    func call() {}
+}
+
+struct B {
+}
 import MiniTests 
 import Foundation
 
@@ -213,10 +231,21 @@ struct Generator {
         var lines: [String] = []
         lines.append("struct \(decl.name) {")
         
-        // init with properties
+        // Stored properties
+        for prop in decl.properties {
+            let name = prop.label ?? "value"
+            lines.append("    let \(name): \(prop.type)")
+        }
+        
+        // init with self-assignments
         if !decl.properties.isEmpty {
             let paramList = decl.properties.map { renderParam($0) }.joined(separator: ", ")
-            lines.append("    init(\(paramList)) {}")
+            lines.append("    init(\(paramList)) {")
+            for prop in decl.properties {
+                let name = prop.label ?? "value"
+                lines.append("        self.\(name) = \(name)")
+            }
+            lines.append("    }")
         }
         
         // methods
