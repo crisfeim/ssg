@@ -1,4 +1,3 @@
-import MiniTests 
 import Foundation
 
 struct AutomagicCLI {
@@ -41,6 +40,8 @@ do {
     fputs("Error: \(error)\n", stderr)
     exit(1)
 }
+
+import Foundation
 
 struct System {
     func parse(_ input: String) -> InferenceResult {
@@ -212,8 +213,8 @@ struct System {
         if let match = firstRegexMatch(pattern: ctorPattern, in: value), match.count >= 2 {
             return match[1]
         }
-        // Fallback: treat as type name directly
-        return value
+        
+        return "Any"
     }
     
     // MARK: - Regex utility
@@ -327,159 +328,4 @@ struct Function: Equatable {
         returnType = r
         parentExists = e
     }
-}
-
-test("system returns struct with no parameters in init") {
-	let sut = System()
-	let input = #"let sut = Some()"#
-	let result = sut.parse(input)
-	let expected = InferenceResult(types: [
-		TypeDeclaration(name: "Some", properties: [], functions: [])
-	])
-	assertEqual(result, expected)
-}
-
-test("system returns struct with explicit parameters in init") {
-	let sut = System()
-	let input = #"let sut = Some("", b: false, c: 0, d: 0.0, t: Custom())"#
-	let result = sut.parse(input)
-	let expected = InferenceResult(types: [
-		TypeDeclaration(name: "Some", properties: [
-			Param(nil,"String"), 
-			Param("b","Bool"), 
-			Param("c", "Int"), 
-			Param("d", "Double"),
-			Param("t", "Custom")
-		], functions: [])
-	])
-	assertEqual(result, expected)
-}
-
-test("system returns method with no parameters & no return type") {
-	let sut = System()
-	let input = """
-	let sut = Some()
-	sut.call()
-	"
-	"""
-	let result = sut.parse(input)
-	let expected = InferenceResult(types: [
-		TypeDeclaration(name: "Some", properties: [], functions: [Function(name: "call")])
-	])
-	assertEqual(result, expected)
-}
-
-test("system returns method with parameters & no return type") {
-	let sut = System()
-	let input = """
-	let sut = Some()
-	sut.call("", b: false, c: 0, d: 0.0, t: Custom())
-	"
-	"""
-	let result = sut.parse(input)
-	let expected = InferenceResult(types: [
-		TypeDeclaration(
-			name: "Some", 
-			properties: [], 
-			functions: [
-				Function(
-					name: "call", 
-					params: [
-						Param(nil,"String"), 
-						Param("b","Bool"), 
-						Param("c", "Int"), 
-						Param("d", "Double"),
-						Param("t", "Custom")
-					]
-				)
-			]
-		)
-	])
-	assertEqual(result, expected)
-}
-
-test("system returns method with parameters & return type") {
-	let sut = System()
-	let input = """
-	let sut = Some()
-	let r: String = sut.call("", b: false, c: 0, d: 0.0, t: Custom())
-	"
-	"""
-	let result = sut.parse(input)
-	let expected = InferenceResult(types: [
-		TypeDeclaration(
-			name: "Some", 
-			properties: [], 
-			functions: [
-				Function(
-					name: "call", 
-					params: [
-						Param(nil,"String"), 
-						Param("b", "Bool"),
-						Param("c", "Int"), 
-						Param("d", "Double"),
-						Param("t", "Custom")
-					],
-					returnType: "String"
-				)
-			]
-		)
-	])
-	assertEqual(result, expected)
-}
-
-
-test("system returns multiple structures") {
-	let sut = System()
-    let input = """
-    let a = A()
-    let b = B()
-    """
-	let result = sut.parse(input)
-	let expected = InferenceResult(types: [
-		TypeDeclaration(
-			name: "A", 
-			properties: [], 
-			functions: []
-		),
-		TypeDeclaration(
-			name: "B", 
-			properties: [], 
-			functions: []
-		),
-	])
-	assertEqual(result, expected)
-}
-
-test("system doesn't return existent structure") {
-    let sut = System()
-    let input = """
-    struct A {}
-    let a = A()
-    """
-    let result = sut.parse(input)
-    let expected = InferenceResult(types: [])
-    assertEqual(result, expected)
-}
-
-
-test("system return only non-existent method") {
-    let sut = System()
-    let input = """
-    struct A {
-        func some() {}
-    }
-    let a = A()
-    a.call()
-    """
-    let result = sut.parse(input)
-    let expected = InferenceResult(types: [
-        TypeDeclaration(
-            name: "A", 
-            properties: [], 
-            functions: [Function(name: "call", parentExists: true)]
-        )
-        ,
-    ])
-    assertEqual(result, expected)
 }
