@@ -1,1 +1,0 @@
-gcc main.c -L. -lcore -o main && ./main
