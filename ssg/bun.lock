@@ -3,11 +3,14 @@
   "workspaces": {
     "": {
       "dependencies": {
+        "marked": "^18.0.3",
         "mini-van-plate": "^0.6.3",
       },
     },
   },
   "packages": {
+    "marked": ["marked@18.0.3", "", { "bin": { "marked": "bin/marked.js" } }, "sha512-7VT90JOkDeaRWpfjOReRGPEKn0ecdARBkDGL+tT1wZY0efPPqkUxLUSmzy/C7TIylQYJC9STISEsCHrqb/7VIA=="],
+
     "mini-van-plate": ["mini-van-plate@0.6.3", "", {}, "sha512-PWq3GSjLzVpd1veP1lYzR4YIpZdFgJ20OSOWtScBLsZP6O267NKeWcQpsZC1qERf1G20ynO4IrguN0PuDB7tqw=="],
   }
 }

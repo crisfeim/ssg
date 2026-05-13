@@ -2,8 +2,9 @@ import { readFileSync, watch } from "fs"
 import { join, relative } from "path"
 import { walk } from "./walker.js"
 import { loadComponents, renderSlots } from "./components.js"
-import { parseMarkdown, processShortcodes } from "./parser.js"
+import { processShortcodes } from "./parser.js"
 import { renderLayout } from "./layout.js"
+import { process } from "./preprocessor.js"
 
 const SRC = join(import.meta.dir, "src")
 
@@ -53,8 +54,8 @@ async function generatePage(pagePath) {
   const { slots, components } = await loadComponents(files.components)
 
   const md = readFileSync(pagePath, "utf8")
-  const mdHtml = parseMarkdown(md)
-  const { html: content, dynamicComponents } = processShortcodes(mdHtml, components)
+  const { html: expanded, dynamicComponents } = processShortcodes(md, components)
+  const content = process(expanded)
 
   const renderedSlots = renderSlots(slots)
   const clientScript = buildClientScript(dynamicComponents, components, files.components)
