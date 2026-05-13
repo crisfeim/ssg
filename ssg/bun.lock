@@ -1,0 +1,13 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "mini-van-plate": "^0.6.3",
+      },
+    },
+  },
+  "packages": {
+    "mini-van-plate": ["mini-van-plate@0.6.3", "", {}, "sha512-PWq3GSjLzVpd1veP1lYzR4YIpZdFgJ20OSOWtScBLsZP6O267NKeWcQpsZC1qERf1G20ynO4IrguN0PuDB7tqw=="],
+  }
+}

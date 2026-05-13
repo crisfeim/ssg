@@ -1,5 +1,6 @@
 export const Hello = ({ name }) => {
-  return `<p class="hello">Hello, <strong>${name}</strong>!</p>`
+  const { p, strong } = van.tags
+  return p("Hello ", strong(name))
 }
 
 export const Counter = ({ start = "0" }) => {
