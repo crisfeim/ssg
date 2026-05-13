@@ -1,0 +1,32 @@
+/**
+ * Slots disponibles, su tag HTML y su posición en el layout.
+ */
+
+export function renderLayout({ content, slots = {}, css = [], js = [], clientScript = "" }) {
+  const styles = css.map(path => `<link rel="stylesheet" href="/${path}">`).join("\n  ")
+  const scripts = js.map(path => `<script src="/${path}"></script>`).join("\n  ")
+
+  const s = (name, tag) => slots[name] ? `<${tag}>${slots[name]}</${tag}>` : ""
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  ${styles}
+</head>
+<body>
+  ${s("Header", "header")}
+  <main>
+    <article>
+      ${s("Pagehead", "div")}
+      ${content}
+      ${s("Pagefoot", "footer")}
+    </article>
+  </main>
+  ${s("Footer", "footer")}
+  ${scripts}
+  ${clientScript}
+  <script>new EventSource('/reload').onmessage=()=>location.reload()</script>
+</body>
+</html>`
+}
