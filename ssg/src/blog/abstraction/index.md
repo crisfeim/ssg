@@ -11,17 +11,28 @@ Abstractions aren't free — but sometimes they're the difference between a pain
     [list 
         items="Item 1|Item 2|Item 3" 
         title="Some List" 
-        class="margin-block"
-    ]
+        class="margin-block"]
 
 
 This is a ubiquitous pattern, no matter the type of app:
 
 [.carousel]
-    [list items="Let It Be|Bohemian Rhapsody|Cum on feel the Noize" title="🎵 British oldies"]
-    [list items="🍗 Mama's chicken|🍣 Sushi Rolls|🍜 Ramen" title="🔪 My Recipes"]
-    [list items="Tim Cook" title="👤 Contacts"]
-    [list items="Starbucks – $5.75 — Today|Spotify – $9.9 — Yesterday" title="💰 History"]
+  [.content]
+      [list 
+        items="Let It Be|Bohemian Rhapsody|Cum on feel the Noize" 
+        title="🎵 British oldies"]
+        
+      [list 
+        items="🍗 Mama's chicken|🍣 Sushi Rolls|🍜 Ramen" 
+        title="🔪 My Recipes"]
+        
+      [list 
+        items="Tim Cook" 
+        title="👤 Contacts"]
+        
+      [list 
+        items="Starbucks – $5.75 — Today|Spotify – $9.9 — Yesterday" 
+        title="💰 History"]
     
 [T]he data could come from a remote *API* or a local database. The quickest, dirtiest way to implement this would be to fetch data directly in the view:
 
@@ -101,66 +112,67 @@ This approach ties the view with the specific data source implementation. This m
 Let's imagine you have multiple screens in your app where you're making requests directly in the view — without an abstraction layer. For example, in a recipe app, you might have something like this:
 
 [.carousel]
-    ```swift
-    struct RecipesList: View {
-        @State var recipes = [Recipe]()
-    
-        var body: some View {
-            List(recipes) {
-                Text($0.title)
-            }
-            .task {
-                let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/recipes")!)
-                recipes = try! JSONDecoder().decode([Recipe].self, from: data)
-            }
-        }
-    }
-    ```
-    ```swift
-    struct MenuList: View {
-        @State var menus = [Menu]()
-    
-        var body: some View {
-            List(menus) {
-                Text($0.title)
-            }
-            .task {
-                let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/menus")!)
-                recipes = try! JSONDecoder().decode([Menu].self, from: data)
-            }
-        }
-    }
-    ```
-    ```swift
-    struct IngredientList: View {
-        @State var ingredients = [Ingredient]()
-    
-        var body: some View {
-            List(ingredients) {
-                Text($0.title)
-            }
-            .task {
-                let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/ingredients")!)
-                recipes = try! JSONDecoder().decode([Ingredient].self, from: data)
-            }
-        }
-    }
-    ```
-    ```swift
-    struct ShoppingList: View {
-        @State var items = [ListItem]()
-    
-        var body: some View {
-            List(items) {
-                Text($0.title)
-            }
-            .task {
-                let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/shopping")!)
-                recipes = try! JSONDecoder().decode([ListItem].self, from: data)
-            }
-        }
-    }
-    ```
+  [.content]
+      ```swift
+      struct RecipesList: View {
+          @State var recipes = [Recipe]()
+      
+          var body: some View {
+              List(recipes) {
+                  Text($0.title)
+              }
+              .task {
+                  let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/recipes")!)
+                  recipes = try! JSONDecoder().decode([Recipe].self, from: data)
+              }
+          }
+      }
+      ```
+      ```swift
+      struct MenuList: View {
+          @State var menus = [Menu]()
+      
+          var body: some View {
+              List(menus) {
+                  Text($0.title)
+              }
+              .task {
+                  let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/menus")!)
+                  recipes = try! JSONDecoder().decode([Menu].self, from: data)
+              }
+          }
+      }
+      ```
+      ```swift
+      struct IngredientList: View {
+          @State var ingredients = [Ingredient]()
+      
+          var body: some View {
+              List(ingredients) {
+                  Text($0.title)
+              }
+              .task {
+                  let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/ingredients")!)
+                  recipes = try! JSONDecoder().decode([Ingredient].self, from: data)
+              }
+          }
+      }
+      ```
+      ```swift
+      struct ShoppingList: View {
+          @State var items = [ListItem]()
+      
+          var body: some View {
+              List(items) {
+                  Text($0.title)
+              }
+              .task {
+                  let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/shopping")!)
+                  recipes = try! JSONDecoder().decode([ListItem].self, from: data)
+              }
+          }
+      }
+      ```
 
 What if Apple shipped a new framework replacing `URLSession`? You'd need to update potentially *N* screens. That might sound unlikely, but it has happened before: `URLSession` replaced `NSURLConnection` in iOS 9.
 
@@ -169,31 +181,32 @@ What if Apple shipped a new framework replacing `URLSession`? You'd need to upda
 Through abstractions and composition, updating the whole app would be as easy as changing a single line:
 
 [.carousel]
-    ```swift
-    let app = makeApp(
-    - httpClient: URLConnectionHTTPClient()
-    + httpClient: URLSessionHTTPClient()
-    )
-    ```
-    ```swift
-    protocol HTTPClient {
-    func get(url: URL) async throws -> Data
-    }
-    
-    func makeApp(httpClient: HTTPClient) -> RecipesTabbar {
-    let r = RecipesList(client: httpClient)
-    let m = MenuList(client: httpClient)
-    let i = IngredientList(client: httpClient)
-    let s = ShoppingList(client: httpClient)
-    
-    return RecipesTabbar(
-        recipes: r,
-        menus: m,
-        ingredients: i,
-        shoppingList: s,
-    )
-    }
-    ```
+  [.content]
+      ```swift
+      let app = makeApp(
+        - httpClient: URLConnectionHTTPClient()
+        + httpClient: URLSessionHTTPClient()
+      )
+      ```
+      ```swift
+      protocol HTTPClient {
+        func get(url: URL) async throws -> Data
+      }
+      
+      func makeApp(httpClient: HTTPClient) -> RecipesTabbar {
+        let r = RecipesList(client: httpClient)
+        let m = MenuList(client: httpClient)
+        let i = IngredientList(client: httpClient)
+        let s = ShoppingList(client: httpClient)
+      
+      return RecipesTabbar(
+          recipes: r,
+          menus: m,
+          ingredients: i,
+          shoppingList: s,
+      )
+      }
+      ```
 
 You may think this is a somewhat contrived example — and you'd be right. However, it's a historical case that justifies the point.
 
@@ -245,52 +258,53 @@ Maybe reusability isn't important for this view right now, but what if later on 
 Decoupling through abstractions allows that level of flexibility:
 
 [.carousel]
-    [tabbar]
-    
-    ```swift
-    struct Tabbar: View {
-    
-        let favs   = RecipeList(FavoritesLoader()) // CoreData
-        let latest = RecipeList(RemoteWithCacheFallback())
-    
-        var body: some View {
-            TabView {
-                NavigationView {
-                    favs.navigationTitle("🔪 Favorite recipes")
-                }
-    
-                .tabItem {
-                    Image(systemName: "heart")
-                    Text("Favorites")
-                }
-    
-                NavigationView {
-                    latest.navigationTitle("🔪 Latest recipes")
-                }
-                .tabItem {
-                    Image(systemName: "clock")
-                    Text("Latest")
-                }
-            }
-        }
-    }
-    ```
-    ```swift
-    protocol RecipesLoader {
-        func execute() async throws -> [Recipe]
-    }
-    
-    struct RecipeList: View {
-        @State var recipes = [Recipe]()
-        let loader: RecipesLoader
-        var body: some View {
-            List(recipes) { Text($0.title) }
-                .task {
-                    recipes = try await loader.execute()
-                }
-        }
-    }
-    ```
+  [.content]
+      [tabbar]
+      
+      ```swift
+      struct Tabbar: View {
+      
+          let favs   = RecipeList(FavoritesLoader()) // CoreData
+          let latest = RecipeList(RemoteWithCacheFallback())
+      
+          var body: some View {
+              TabView {
+                  NavigationView {
+                      favs.navigationTitle("🔪 Favorite recipes")
+                  }
+      
+                  .tabItem {
+                      Image(systemName: "heart")
+                      Text("Favorites")
+                  }
+      
+                  NavigationView {
+                      latest.navigationTitle("🔪 Latest recipes")
+                  }
+                  .tabItem {
+                      Image(systemName: "clock")
+                      Text("Latest")
+                  }
+              }
+          }
+      }
+      ```
+      ```swift
+      protocol RecipesLoader {
+          func execute() async throws -> [Recipe]
+      }
+      
+      struct RecipeList: View {
+          @State var recipes = [Recipe]()
+          let loader: RecipesLoader
+          var body: some View {
+              List(recipes) { Text($0.title) }
+                  .task {
+                      recipes = try await loader.execute()
+                  }
+          }
+      }
+      ```
 
 ## When infrastructure isn't implemented yet
 
