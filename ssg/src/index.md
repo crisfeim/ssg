@@ -16,3 +16,16 @@ Normal markdown still works, **bold** and _italic_.
 [vancounter start="16"]
 
 [#some]
+	[vancounter start="16"]
+	
+	# Testing
+	
+	[.some]
+		# Testing
+		[vancounter start="16"]
+		
+		[.some]
+			# Testing
+			[vancounter start="16"]
+		
+	
