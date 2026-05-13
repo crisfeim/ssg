@@ -37,71 +37,72 @@ This is a ubiquitous pattern, no matter the type of app:
 [T]he data could come from a remote *API* or a local database. The quickest, dirtiest way to implement this would be to fetch data directly in the view:
 
 [.carousel]
-    ```swift
-    import SwiftUI
-    import SwiftData
-    
-    @Model
-    class Recipe {
-        let title: Stringf
-        init(title: String) {
-            self.title = title
-        }
-    }
-    
-    struct RecipesList: View {
-        @Query var recipes = [Recipe]
-    
-        var body: some View {
-            List(recipes) {
-                Text($0.title)
-            }
-        }
-    }
-    ```
-    ```swift
-    import SwiftUI
-    import CoreData
-    
-    @objc(Recipe)
-    class Recipe: NSManagedObject {
-        @NSManaged var title: String
-    }
-    
-    struct RecipesList: View {
-        @FetchRequest(
-            sortDescriptors: []
-        ) var recipes: FetchedResults<Recipe>
-    
-        var body: some View {
-            List(recipes) {
-                Text($0.title)
-            }
-        }
-    }
-    ```
-    ```swift
-    import SwiftUI
-    import Foundation
-    
-    struct Recipe: Decodable {
-        let title: String
-    }
-    
-    struct RecipesList: View {
-        @State var recipes = [Recipe]()
-    
-        var body: some View {
-            List(recipes) {
-                Text($0.title)
-            }
-            .task {
-                let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/recipes")!)
-                recipes = try! JSONDecoder().decode([Recipe].self, from: data)
-            }
-        }
-    }
-    ```
+  [.content]
+      ```swift
+      import SwiftUI
+      import SwiftData
+      
+      @Model
+      class Recipe {
+          let title: Stringf
+          init(title: String) {
+              self.title = title
+          }
+      }
+      
+      struct RecipesList: View {
+          @Query var recipes = [Recipe]
+      
+          var body: some View {
+              List(recipes) {
+                  Text($0.title)
+              }
+          }
+      }
+      ```
+      ```swift
+      import SwiftUI
+      import CoreData
+      
+      @objc(Recipe)
+      class Recipe: NSManagedObject {
+          @NSManaged var title: String
+      }
+      
+      struct RecipesList: View {
+          @FetchRequest(
+              sortDescriptors: []
+          ) var recipes: FetchedResults<Recipe>
+      
+          var body: some View {
+              List(recipes) {
+                  Text($0.title)
+              }
+          }
+      }
+      ```
+      ```swift
+      import SwiftUI
+      import Foundation
+      
+      struct Recipe: Decodable {
+          let title: String
+      }
+      
+      struct RecipesList: View {
+          @State var recipes = [Recipe]()
+      
+          var body: some View {
+              List(recipes) {
+                  Text($0.title)
+              }
+              .task {
+                  let (data, _) = try! await URLSession.shared.data(from: URL(string: "https://api.service.com/recipes")!)
+                  recipes = try! JSONDecoder().decode([Recipe].self, from: data)
+              }
+          }
+      }
+      ```
 
 This approach ties the view with the specific data source implementation. This may seem acceptable — after all, it works. But there are cases where this tight coupling becomes a liability. Let's look at three common scenarios where using abstraction makes a difference.
 
