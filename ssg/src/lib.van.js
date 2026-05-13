@@ -4,8 +4,17 @@ export const Hello = ({ name }) => {
 }
 
 export const Header = () => {
-  const { p } = van.tags
-  return p("This is my header")
+  const { figure, img, p } = van.tags
+  return figure({ "class": "avatar"}, img({ 
+    "src": "/@shared/media/avatar.png", 
+    "loading": "lazy",
+    "alt": "Author's picture"
+  }))
+}
+
+export const Br = () => {
+  const { br } = van.tags
+  return br()
 }
 
 export const Counter = ({ start = "0" }) => {

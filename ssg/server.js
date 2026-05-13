@@ -148,7 +148,7 @@ Bun.serve({
     }
 
     // Servir assets estáticos (css, js) desde src
-    if (url.pathname.match(/\.(css|js)$/)) {
+    if (url.pathname.match(/\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|avif)$/)) {
       const filePath = join(SRC, url.pathname)
       const file = Bun.file(filePath)
       if (await file.exists()) return new Response(file)
