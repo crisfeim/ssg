@@ -31,10 +31,10 @@
     - [idrawjesus ig](https://www.instagram.com/idrawjesus)
 
 
-<!-- [#gallery] -->
-<!--     ![](@shared/media/heart.jpeg) -->
-<!--     ![](@shared/media/getsemani.jpeg) -->
-<!--     ![](@shared/media/panda.jpeg) -->
+[#gallery]
+    [image src="@shared/media/heart.jpeg"]
+    [image src="@shared/media/getsemani.jpeg"]
+    [image src="@shared/media/panda.jpeg"]
 
 
 [#music]

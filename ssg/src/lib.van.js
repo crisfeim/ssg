@@ -5,8 +5,8 @@ export const Hello = ({ name }) => {
 
 export const Header = () => {
   const { figure, img, p } = van.tags
-  return figure({ "class": "avatar"}, img({ 
-    "src": "/@shared/media/avatar.png", 
+  return figure({ "class": "avatar"}, img({
+    "src": "/@shared/media/avatar.png",
     "loading": "lazy",
     "alt": "Author's picture"
   }))
@@ -17,6 +17,12 @@ export const Br = () => {
   return br()
 }
 
+export const Image = ({ src }) => {
+    const { figure, img } = van.tags;
+    return figure(img({ "src": src }))
+}
+
+Image.dynamic = false;
 
 export const Counter = ({ start = "0" }) => {
   const count = van.state(Number(start))
