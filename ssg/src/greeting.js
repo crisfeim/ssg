@@ -1,0 +1,1 @@
+const greeting = (name) => "Hello " + name
