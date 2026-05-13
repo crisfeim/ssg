@@ -3,6 +3,11 @@ export const Hello = ({ name }) => {
   return p("Hello ", strong(name))
 }
 
+export const Header = () => {
+  const { p } = van.tags
+  return p("This is my header")
+}
+
 export const Counter = ({ start = "0" }) => {
   const count = van.state(Number(start))
   const { div, button, span } = van.tags
@@ -22,7 +27,6 @@ export const VanCounter = ({ start = "0" })  => {
     button({onclick: () => --counter.val}, "👎"),
   )
 }
-
 
 Hello.dynamic = false
 Counter.dynamic = true
