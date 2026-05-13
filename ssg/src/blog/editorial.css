@@ -271,13 +271,13 @@
         height: 12px;
     }
 
-    [dropcap] {
+    .dropcap {
         float: left;
         margin-right: 6px;
         font-size: 56px;
         font-family: Georgia;
         text-transform: uppercase;
     }
-    [dropcap]        { margin-top: 14px }
-    p:has([dropcap]) { margin-top: 3rem }
+    .dropcap        { margin-top: 14px }
+    p:has(.dropcap) { margin-top: 3rem }
 }

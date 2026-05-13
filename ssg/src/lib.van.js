@@ -17,6 +17,7 @@ export const Br = () => {
   return br()
 }
 
+
 export const Counter = ({ start = "0" }) => {
   const count = van.state(Number(start))
   const { div, button, span } = van.tags
@@ -42,3 +43,16 @@ Counter.dynamic = true
 VanCounter.dynamic = true
 
 
+
+const Dropcap = (letter) => {
+  const { span } = van.tags;
+  return span({ class: "dropcap" }, letter)
+}
+
+const { span } = van.tags
+
+export const H = () => Dropcap("H")
+export const T = () => Dropcap("T")
+
+H.dynamic = false
+T.dynamic = false
