@@ -17,7 +17,6 @@ Normal markdown still works, **bold** and _italic_.
 
 [#some]
 	[vancounter start="16"]
-	
 	# Testing
 	
 	[.some]
@@ -28,4 +27,5 @@ Normal markdown still works, **bold** and _italic_.
 			# Testing
 			[vancounter start="16"]
 		
-	
+[#hero]
+    # Hero!
