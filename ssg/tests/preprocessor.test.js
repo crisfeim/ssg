@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test"
-import { process } from "./preprocessor.js"
+import { process } from "../preprocessor.js"
 
 test("div con id", () => {
   const html = process("[#hero]\n\tHello\n")

@@ -1,7 +1,7 @@
 import { test, expect, beforeAll, afterAll } from "bun:test"
 import { mkdirSync, writeFileSync, rmSync } from "fs"
 import { join } from "path"
-import { loadComponents, renderSlots } from "./components.js"
+import { loadComponents, renderSlots } from "../components.js"
 
 const TMP = join(import.meta.dir, "tmp-components-test")
 

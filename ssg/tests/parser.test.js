@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test"
-import { parseMarkdown, parseShortcodes, processShortcodes } from "./parser.js"
+import { parseMarkdown, parseShortcodes, processShortcodes } from "../parser.js"
 
 // ── parseMarkdown ─────────────────────────────────────────────────────────
 

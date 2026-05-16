@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test"
-import { renderLayout } from "./layout.js"
+import { renderLayout } from "../layout.js"
 
 test("renderiza contenido en article", () => {
   const html = renderLayout({ content: "<p>Hello</p>" })

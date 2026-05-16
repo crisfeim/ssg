@@ -1,7 +1,7 @@
 import { test, expect, beforeAll, afterAll } from "bun:test"
 import { mkdirSync, writeFileSync, rmSync } from "fs"
 import { join } from "path"
-import { walk } from "./walker.js"
+import { walk } from "../walker.js"
 
 const TMP = join(import.meta.dir, "tmp-test")
 
