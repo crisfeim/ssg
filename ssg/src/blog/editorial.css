@@ -8,11 +8,11 @@
     editorial.components;
 
 @layer editorial.animation {
-    #date, article {
+    /*#date, article {
         animation: fadeInUp 0.6s ease forwards;
         opacity: 0;
         animation-delay: 0.3s;
-    }
+    }*/
 }
 
 @layer editorial.layout {
