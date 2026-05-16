@@ -4,12 +4,12 @@ export const Hello = ({ name }) => {
 }
 
 export const Header = () => {
-  const { figure, img, p } = van.tags
-  return figure({ "class": "avatar"}, img({
+  const { figure, img, p, a } = van.tags
+    return a({ href: "/" }, figure({ "class": "avatar"}, img({
     "src": "/@shared/media/avatar.png",
     "loading": "lazy",
     "alt": "Author's picture"
-  }))
+  })))
 }
 
 export const Br = () => {
