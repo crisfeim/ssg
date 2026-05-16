@@ -42,21 +42,22 @@ function buildClientScript(dynamicComponents, components, componentPaths) {
       const key = Object.keys(components).find(
         k => k.toLowerCase() === name.replace(/-/g, "").toLowerCase()
       )
-      return `registry["${name}"] = ${key}`
+      return `window.__registry__["${name}"] = ${key}`
     })
     .join("\n")
 
   return `<script>
 ${VANJS}
 ${clientSrc(componentPaths)}
-const registry = {}
+window.__registry__ = window.__registry__ || {}
 ${registryEntries}
 document.querySelectorAll('[data-component]').forEach(el => {
+  if (el.children.length > 0) return
   const name = el.dataset.component
   const props = Object.fromEntries(
     Object.entries(el.dataset).filter(([k]) => k !== 'component')
   )
-  const comp = registry[name]
+  const comp = window.__registry__[name]
   if (comp) van.add(el, comp(props))
 })
 </script>`
@@ -134,18 +135,20 @@ watch(SRC, { recursive: true }, async (_, filename) => {
   const affected = pagesAffectedBy(changedFile)
 
   if (affected.size === 0) {
-    // archivo nuevo o no indexado aún → rebuild todo
     console.log(`New/unknown file: ${filename}, rebuilding all...`)
     await buildAll()
+    // Después de buildAll, el índice ya está poblado
+    const allAffected = pagesAffectedBy(changedFile)
+    const firstPage = [...allAffected][0]
+    const url = firstPage ? "/" + relative(SRC, firstPage).replace("index.md", "") : "/"
+    notify(url)
   } else {
     console.log(`Changed: ${filename}, rebuilding ${affected.size} page(s)...`)
     await Promise.all([...affected].map(rebuild))
+    const firstPage = [...affected][0]
+    const url = "/" + relative(SRC, firstPage).replace("index.md", "")
+    notify(url)
   }
-
-  // Calcula la URL de la primera página afectada
-  const firstPage = [...affected][0]
-  const url = "/" + relative(SRC, firstPage).replace("index.md", "").replace(/\/$/, "")
-  notify(url)
 })
 
 Bun.serve({

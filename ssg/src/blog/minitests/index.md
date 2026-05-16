@@ -4,7 +4,7 @@
 
 ![](hero.png)
 
-[A] frustration of mine with Swift is having to go through all the ceremony of creating a new project/package every time I want to explore something.
+[A] frustration of mine with Swift is having to go through  all the ceremony of creating a new project/package every time I want to explore something.
 
 Xcode is heavy and brings baggage that becomes noise in these early stages of a project, so I usually start with a single file and a lightweight environment like *CodeRunner* or *Neovim*, but something I miss is having a testing environment.
 

@@ -4,7 +4,7 @@
 
 ### tldr;
 
-I built a Test-Driven Prompting system in Swift that automates the development loop: you write the tests, the AI generates the code, and the system compiles and runs it against those tests until it passes or reaches a predefined number of attempts.
+I built a Test Prompting system in Swift that automates the development loop: you write the tests, the AI generates the code, and the system compiles and runs it against those tests until it passes or reaches a predefined number of attempts.
 
 Try it online with [*GPT-3.5*][^llm7]
 
