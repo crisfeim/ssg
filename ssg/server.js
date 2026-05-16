@@ -81,9 +81,9 @@ async function generatePage(pagePath) {
   return renderLayout({ content, slots: renderedSlots, css, js, clientScript })
 }
 
-function notify() {
+function notify(url = "") {
   for (const client of clients) {
-    try { client.controller.enqueue("data: update\n\n") }
+    try { client.controller.enqueue(`data: ${url}\n\n`) }
     catch { clients.delete(client) }
   }
 }
@@ -142,7 +142,10 @@ watch(SRC, { recursive: true }, async (_, filename) => {
     await Promise.all([...affected].map(rebuild))
   }
 
-  notify()
+  // Calcula la URL de la primera página afectada
+  const firstPage = [...affected][0]
+  const url = "/" + relative(SRC, firstPage).replace("index.md", "").replace(/\/$/, "")
+  notify(url)
 })
 
 Bun.serve({

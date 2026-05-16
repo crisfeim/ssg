@@ -33,8 +33,10 @@ export function renderLayout({ content, slots = {}, css = [], js = [], clientScr
       document.querySelectorAll('link[rel=stylesheet]').forEach(link => {
         link.href = link.href.split('?')[0] + '?' + Date.now()
       })
+    } else if (e.data) {
+        location.href = e.data
     } else {
-      location.reload()
+        location.reload()
     }
   }
   </script>
