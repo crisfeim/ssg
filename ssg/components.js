@@ -1,7 +1,7 @@
 import miniVan from "mini-van-plate/van-plate"
 
 // Slots reservados y el tag HTML al que mapean
-const SLOTS = ["Header", "Pagefoot"]
+const SLOTS = ["Header", "Footer", "Pagehead", "Pagefoot"]
 
 /**
  * Dado el resultado del walker, importa todos los archivos .van.js
