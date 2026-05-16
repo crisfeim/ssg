@@ -1,8 +1,3 @@
-export const Hello = ({ name }) => {
-  const { p, strong } = van.tags
-  return p("Hello ", strong(name))
-}
-
 export const Header = () => {
   const { figure, img, p, a } = van.tags
     return a({ href: "/" }, figure({ class: "avatar"}, img({
@@ -23,32 +18,6 @@ export const Image = ({ src }) => {
 }
 
 Image.dynamic = false;
-
-export const Counter = ({ start = "0" }) => {
-  const count = van.state(Number(start))
-  const { div, button, span } = van.tags
-  return div(
-    span(() => count.val),
-    button({ onclick: () => count.val++ }, "+"),
-    button({ onclick: () => count.val-- }, "-"),
-  )
-}
-
-export const VanCounter = ({ start = "0" })  => {
-  const counter = van.state(Number(start))
-  const { button, span } = van.tags
-  return span(
-    "❤️ ", counter, " ",
-    button({onclick: () => ++counter.val}, "👍"),
-    button({onclick: () => --counter.val}, "👎"),
-  )
-}
-
-Hello.dynamic = false
-Counter.dynamic = true
-VanCounter.dynamic = true
-
-
 
 const Dropcap = (letter) => {
   const { span } = van.tags;
