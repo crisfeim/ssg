@@ -5,7 +5,7 @@ export const Hello = ({ name }) => {
 
 export const Header = () => {
   const { figure, img, p, a } = van.tags
-    return a({ href: "/" }, figure({ "class": "avatar"}, img({
+    return a({ href: "/" }, figure({ class: "avatar"}, img({
     "src": "/@shared/media/avatar.png",
     "loading": "lazy",
     "alt": "Author's picture"
@@ -19,7 +19,7 @@ export const Br = () => {
 
 export const Image = ({ src }) => {
     const { figure, img } = van.tags;
-    return figure(img({ "src": src }))
+    return figure(img({ src: src }))
 }
 
 Image.dynamic = false;
