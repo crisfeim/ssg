@@ -16,6 +16,12 @@
 }
 
 @layer editorial.layout {
+    article h1:first-child {
+        font-size: 17px;
+        font-weight: 400;
+        margin-block: 188px;
+    }
+
     #date {
         display: block;
         width: 100%;

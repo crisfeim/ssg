@@ -1,7 +1,6 @@
-<!-- --- -->
-<!-- title: On the Value of Abstractions -->
-<!-- date: 2025-08-09 -->
-<!-- --- -->
+# On the Value of Abstractions
+
+[articledate value="2025-08-09"]
 
 Abstractions aren't free — but sometimes they're the difference between a painless change and a rewrite. This article examines three real-world scenarios where they prove their value, and reflects on how to approach them through intentional architectural decisions.
 
