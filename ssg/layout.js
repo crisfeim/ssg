@@ -27,7 +27,17 @@ export function renderLayout({ content, slots = {}, css = [], js = [], clientScr
   ${s("Footer", "footer")}
   ${scripts}
   ${clientScript}
-  <script>new EventSource('/reload').onmessage=()=>location.reload()</script>
+  <script>
+  new EventSource('/reload').onmessage = (e) => {
+    if (e.data === 'css') {
+      document.querySelectorAll('link[rel=stylesheet]').forEach(link => {
+        link.href = link.href.split('?')[0] + '?' + Date.now()
+      })
+    } else {
+      location.reload()
+    }
+  }
+  </script>
 </body>
 </html>`
 }
