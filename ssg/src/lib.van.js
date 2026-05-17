@@ -24,7 +24,6 @@ const Dropcap = (letter) => {
   return span({ class: "dropcap" }, letter)
 }
 
-const { span } = van.tags
 
 export const H = () => Dropcap("H")
 export const T = () => Dropcap("T")

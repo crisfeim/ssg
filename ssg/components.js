@@ -16,7 +16,7 @@ export async function loadComponents(componentPaths) {
   const components = {}
 
   for (const path of componentPaths) {
-    const exports = await import(path)
+    const exports = await import(`${path}?t=${Date.now()}`)
 
     for (const [name, component] of Object.entries(exports)) {
       if (typeof component !== "function") continue
