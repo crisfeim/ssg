@@ -262,9 +262,9 @@ I did a few tests with different specifications and models and originally planne
 
 Here are some of the outputs from *Codestral*:
 
-- [FileImporter.swift][https://crisfeim.github.io/tdd-ai-results/FileImporter.swift.html]
-- [LineAppender.swift][https://crisfeim.github.io/tdd-ai-results/LineAppender.swift.html]
-- [PasswordGenerator.swift][https://crisfeim.github.io/tdd-ai-results/PasswordGenerator.swift.html]
+- [FileImporter.swift](https://crisfeim.github.io/tdd-ai-results/FileImporter.swift.html)
+- [LineAppender.swift](https://crisfeim.github.io/tdd-ai-results/LineAppender.swift.html)
+- [PasswordGenerator.swift](https://crisfeim.github.io/tdd-ai-results/PasswordGenerator.swift.html)
 
 Hit the *play* button to see the running output (no output means no running errors)
 
