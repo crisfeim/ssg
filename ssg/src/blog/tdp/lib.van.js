@@ -50,7 +50,7 @@ ContainedImage.dynamic = false
 const Spacer = () => div({ class: "spacer" })
 
 export const LLM7 = () => {
-  const specification = van.state(`\nfunction () {
+  const specification = van.state(`\nfunction testAdder() {
   const sut = new Adder(1,2);
   assertEqual(sut.result,3);
 }
