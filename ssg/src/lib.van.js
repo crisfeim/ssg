@@ -17,16 +17,10 @@ export const Image = ({ src }) => {
     return figure(img({ src: src }))
 }
 
-Image.dynamic = false;
-
 const Dropcap = (letter) => {
   const { span } = van.tags;
   return span({ class: "dropcap" }, letter)
 }
 
-
 export const H = () => Dropcap("H")
 export const T = () => Dropcap("T")
-
-H.dynamic = false
-T.dynamic = false

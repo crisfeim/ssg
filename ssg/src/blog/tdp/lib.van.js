@@ -43,7 +43,6 @@ export const ContainedImage = ({ src, width }) => {
       : img({ src })
   )
 }
-ContainedImage.dynamic = false
 
 // ── CodeGenerator ─────────────────────────────────────────────────────────
 
