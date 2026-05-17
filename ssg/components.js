@@ -9,18 +9,28 @@ const SLOTS = ["Header", "Footer", "Pagehead", "Pagefoot"]
  * - slots: { Header: fn, Pagefoot: fn, ... }  → componentes de layout
  * - components: { Counter: fn, Hello: fn, ... } → componentes para shortcodes
  */
- export async function loadComponents(componentPaths) {
-   globalThis.van = miniVan
-   const components = {}
-   for (const path of componentPaths) {
-     const exports = await import(path)
-     for (const [name, fn] of Object.entries(exports)) {
-       if (typeof fn !== "function") continue
-       components[name] = fn
-     }
-   }
-   return components
- }
+export async function loadComponents(componentPaths) {
+  globalThis.van = miniVan
+
+  const slots = {}
+  const components = {}
+
+  for (const path of componentPaths) {
+    const exports = await import(path)
+
+    for (const [name, component] of Object.entries(exports)) {
+      if (typeof component !== "function") continue
+
+      if (isSlot(name)) {
+        slots[name] = component
+      } else {
+        components[name] = component
+      }
+    }
+  }
+
+  return { slots, components }
+}
 
 const isSlot = (componentName) => { return SLOTS.includes(componentName) }
 /**
