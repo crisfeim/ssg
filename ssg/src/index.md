@@ -6,7 +6,7 @@
     I’m a software engineer specialized in iOS, with a strong focus on software architecture and test-driven development. I grew up with a keyboard in one hand and a pencil in the other. I started exploring HTML and CSS at age of 10 in my mother’s cybercafé and have been building digital experiences ever since. Minimalism, focus, and quality guide my work. This space is my personal corner of experimentation and expression.
     
 [#work.ui-list.external]
-    ### Work {#work}
+    ### Work
     - [SmartWifi](https://apps.apple.com/es/app/smart-wifi-de-movistar/id1138713745)
     - [Vivo](https://apps.apple.com/fr/app/vivo-telefónica/id475915064)
     - [Vitrines de Chartres](https://apps.apple.com/fr/app/vitrines-chartres/id1537994155)
