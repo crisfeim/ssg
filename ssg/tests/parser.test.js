@@ -36,6 +36,25 @@ test("no parsea shortcodes dentro de codeblock inline", () => {
   expect(result).toHaveLength(0)
 })
 
+test("parsea props con sintaxis :", () => {
+  const result = parseShortcodes("[Image src:@shared/media/heart.jpeg]")
+  expect(result[0].props).toEqual({ src: "@shared/media/heart.jpeg" })
+})
+
+test("parsea props con espacios con sintaxis :", () => {
+  const result = parseShortcodes("[Image alt:Sagrado corazón de Jesús]")
+  expect(result[0].props).toEqual({ alt: "Sagrado corazón de Jesús" })
+})
+
+test("parsea múltiples props con sintaxis :", () => {
+  const result = parseShortcodes("[Image src:@shared/media/heart.jpeg alt:Sagrado corazón]")
+  expect(result[0].props).toEqual({ src: "@shared/media/heart.jpeg", alt: "Sagrado corazón" })
+})
+
+test("parsea props multilínea con sintaxis :", () => {
+  const result = parseShortcodes("[image\n    src:@shared/media/heart.jpeg\n    alt:Sagrado corazón\n]")
+  expect(result[0].props).toEqual({ src: "@shared/media/heart.jpeg", alt: "Sagrado corazón" })
+})
 
 // ── processShortcodes ─────────────────────────────────────────────────────
 

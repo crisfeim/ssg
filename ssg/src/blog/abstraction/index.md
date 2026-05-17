@@ -8,9 +8,9 @@ Abstractions aren't free — but sometimes they're the difference between a pain
 
 [.carousel]
     [list 
-        items="Item 0|Item 2|Item 3" 
-        title="Some List" 
-        class="margin-block"]
+        items: Item 1|Item 2|Item 3 
+        title: Some List
+        class: margin-block]
 
 
 This is a ubiquitous pattern, no matter the type of app:
@@ -18,20 +18,20 @@ This is a ubiquitous pattern, no matter the type of app:
 [.carousel]
   [.content]
       [list 
-        items="Let It Be|Bohemian Rhapsody|Cum on feel the Noize" 
-        title="🎵 British oldies"]
+        items: Let It Be|Bohemian Rhapsody|Cum on feel the Noize 
+        title: 🎵 British oldies]
         
       [list 
-        items="🍗 Mama's chicken|🍣 Sushi Rolls|🍜 Ramen" 
-        title="🔪 My Recipes"]
+        items: 🍗 Mama's chicken|🍣 Sushi Rolls|🍜 Ramen 
+        title: 🫕 My Recipes]
         
       [list 
-        items="Tim Cook" 
-        title="👤 Contacts"]
+        items: Tim Cook 
+        title: 👤 Contacts]
         
       [list 
-        items="Starbucks – $5.75 — Today|Spotify – $9.9 — Yesterday" 
-        title="💰 History"]
+        items: $5.75 — Today|$9.9 — Yesterday
+        title:💰 History]
     
 [T]he data could come from a remote *API* or a local database. The quickest, dirtiest way to implement this would be to fetch data directly in the view:
 

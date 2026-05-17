@@ -33,9 +33,9 @@
 
 
 [#gallery]
-    [image src="@shared/media/heart.jpeg"]
-    [image src="@shared/media/getsemani.jpeg"]
-    [image src="@shared/media/panda.jpeg"]
+    [image src:@shared/media/heart.jpeg]
+    [image src:@shared/media/getsemani.jpeg]
+    [image src:@shared/media/panda.jpeg]
 
 
 [#music]

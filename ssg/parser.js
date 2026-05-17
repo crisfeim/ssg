@@ -6,26 +6,39 @@ import miniVan from "mini-van-plate/van-plate"
  * Devuelve array de { raw, name, props }
  */
  export function parseShortcodes(text) {
-   // Eliminar codeblocks antes de buscar shortcodes
    const stripped = text
      .replace(/```[\s\S]*?```/g, "")
      .replace(/`[^`]*`/g, "")
 
    const results = []
-   const re = /\[([A-Za-z][A-Za-z0-9-]*)([^\]]*)\](?!\()/g
+   const re = /\[([A-Za-z][A-Za-z0-9-]*)([\s\S]*?)\](?!\()/g
    let match
+
    while ((match = re.exec(stripped)) !== null) {
      const raw = match[0]
      const name = match[1]
      const propsStr = match[2].trim()
      const props = {}
-     const propRe = /([a-z][a-z0-9-]*)="([^"]*)"/gi
+
+     // Sintaxis con = y comillas: prop="valor"
+     const quotedRe = /([a-z][a-z0-9-]*)="([^"]*)"/gi
      let pm
-     while ((pm = propRe.exec(propsStr)) !== null) {
+     while ((pm = quotedRe.exec(propsStr)) !== null) {
        props[pm[1]] = pm[2]
      }
+
+     // Sintaxis con : sin comillas: prop:valor hasta el siguiente prop: o fin
+     if (Object.keys(props).length === 0) {
+       const colonRe = /([a-z][a-z0-9-]*):([^]*?)(?=\s+[a-z][a-z0-9-]*:|$)/gi
+       let cm
+       while ((cm = colonRe.exec(propsStr)) !== null) {
+         props[cm[1]] = cm[2].trim()
+       }
+     }
+
      results.push({ raw, name, props })
    }
+
    return results
  }
 
