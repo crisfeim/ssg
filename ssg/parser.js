@@ -5,24 +5,29 @@ import miniVan from "mini-van-plate/van-plate"
  * Parsea shortcodes del tipo [name param="value" ...] en el HTML.
  * Devuelve array de { raw, name, props }
  */
-export function parseShortcodes(html) {
-  const results = []
-  const re = /\[([a-z][a-z0-9-]*)([^\]]*)\]/gi
-  let match
-  while ((match = re.exec(html)) !== null) {
-    const raw = match[0]
-    const name = match[1]
-    const propsStr = match[2].trim()
-    const props = {}
-    const propRe = /([a-z][a-z0-9-]*)="([^"]*)"/gi
-    let pm
-    while ((pm = propRe.exec(propsStr)) !== null) {
-      props[pm[1]] = pm[2]
-    }
-    results.push({ raw, name, props })
-  }
-  return results
-}
+ export function parseShortcodes(text) {
+   // Eliminar codeblocks antes de buscar shortcodes
+   const stripped = text
+     .replace(/```[\s\S]*?```/g, "")
+     .replace(/`[^`]*`/g, "")
+
+   const results = []
+   const re = /\[([A-Za-z][A-Za-z0-9-]*)([^\]]*)\](?!\()/g
+   let match
+   while ((match = re.exec(stripped)) !== null) {
+     const raw = match[0]
+     const name = match[1]
+     const propsStr = match[2].trim()
+     const props = {}
+     const propRe = /([a-z][a-z0-9-]*)="([^"]*)"/gi
+     let pm
+     while ((pm = propRe.exec(propsStr)) !== null) {
+       props[pm[1]] = pm[2]
+     }
+     results.push({ raw, name, props })
+   }
+   return results
+ }
 
 /**
  * Dado el HTML con shortcodes y el objeto de componentes disponibles,

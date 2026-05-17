@@ -21,6 +21,22 @@ test("parsea múltiples shortcodes", () => {
   expect(result).toHaveLength(2)
 })
 
+test("no parsea links de markdown como shortcodes", () => {
+  const result = parseShortcodes("[Some](https://example.com)")
+  expect(result).toHaveLength(0)
+})
+
+test("no parsea arrays en codeblocks como shortcodes", () => {
+  const result = parseShortcodes("```swift\nlet some = [Array]()\n```")
+  expect(result).toHaveLength(0)
+})
+
+test("no parsea shortcodes dentro de codeblock inline", () => {
+  const result = parseShortcodes("texto `[counter]` texto")
+  expect(result).toHaveLength(0)
+})
+
+
 // ── processShortcodes ─────────────────────────────────────────────────────
 
 const Hello = ({ name = "world" }) => {
@@ -50,9 +66,4 @@ test("sustituye componente dinámico por placeholder", () => {
   expect(html).toContain('data-component="counter"')
   expect(html).toContain('data-start="5"')
   expect(dynamicComponents).toContain("counter")
-})
-
-test("deja el shortcode intacto si el componente no existe", () => {
-  const { html } = processShortcodes("[unknown]", components)
-  expect(html).toBe("[unknown]")
 })

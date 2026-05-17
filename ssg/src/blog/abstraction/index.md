@@ -8,7 +8,7 @@ Abstractions aren't free — but sometimes they're the difference between a pain
 
 [.carousel]
     [list 
-        items="Item 1|Item 2|Item 3" 
+        items="Item 0|Item 2|Item 3" 
         title="Some List" 
         class="margin-block"]
 
