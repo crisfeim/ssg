@@ -132,7 +132,6 @@ Bun.serve({
         ? join(SRC, url.pathname, "index.md")
         : join(SRC, url.pathname + ".md")
 
-        console.log(pagePath);
       const html = await generatePage(pagePath)
       return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } })
     } catch(e) {
