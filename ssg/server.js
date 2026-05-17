@@ -137,17 +137,15 @@ watch(SRC, { recursive: true }, async (_, filename) => {
   if (affected.size === 0) {
     console.log(`New/unknown file: ${filename}, rebuilding all...`)
     await buildAll()
-    // Después de buildAll, el índice ya está poblado
     const allAffected = pagesAffectedBy(changedFile)
     const firstPage = [...allAffected][0]
     const url = firstPage ? "/" + relative(SRC, firstPage).replace("index.md", "") : "/"
-    notify(url)
+    notify(filename.endsWith(".css") ? "css" : url)
   } else {
-    console.log(`Changed: ${filename}, rebuilding ${affected.size} page(s)...`)
     await Promise.all([...affected].map(rebuild))
     const firstPage = [...affected][0]
     const url = "/" + relative(SRC, firstPage).replace("index.md", "")
-    notify(url)
+    notify(filename.endsWith(".css") ? "css" : url)
   }
 })
 
