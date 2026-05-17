@@ -1,7 +1,6 @@
 [#hero]
     ## iOS Engineer crafting [br] architectures & polished interfaces.
 
-[Wrapper]
 
 [#about]
     I’m a software engineer specialized in iOS, with a strong focus on software architecture and test-driven development. I grew up with a keyboard in one hand and a pencil in the other. I started exploring HTML and CSS at age of 10 in my mother’s cybercafé and have been building digital experiences ever since. Minimalism, focus, and quality guide my work. This space is my personal corner of experimentation and expression.
