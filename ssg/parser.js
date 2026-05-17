@@ -30,7 +30,8 @@ export function parseShortcodes(html) {
  * y los dinámicos por placeholders con data attributes.
  *
  * Devuelve { html, dynamicComponents }
- * donde dynamicComponents es un array de nombres de componentes dinámicos usados.
+ * donde dynamicComponents es un array de nombres de componentes dinámicos usados, necesario para hidratralos
+ * posteriormente desde el cliente.
  */
 export function processShortcodes(html, components) {
   globalThis.van = miniVan
@@ -39,26 +40,34 @@ export function processShortcodes(html, components) {
   const dynamicComponents = []
 
   for (const { raw, name, props } of shortcodes) {
-    const key = Object.keys(components).find(
-      k => k.toLowerCase() === name.replace(/-/g, "").toLowerCase()
-    )
-    if (!key) {
+    const comp = getComponent(name, components)
+    if (!comp) {
       console.warn(`Component not found: ${name}`)
       continue
     }
-    const comp = components[key]
 
     if (comp.dynamic) {
-      const dataAttrs = Object.entries(props)
-        .map(([k, v]) => `data-${k}="${v}"`)
-        .join(" ")
-      html = html.replace(raw, `<div data-component="${name}" ${dataAttrs}></div>`)
+      html = html.replace(raw, makeDataComponent(name, props))
       if (!dynamicComponents.includes(name)) dynamicComponents.push(name)
     } else {
-      const result = comp(props)
-      html = html.replace(raw, typeof result === "string" ? result : result.render())
+      html = html.replace(raw, comp(props).render())
     }
   }
 
   return { html, dynamicComponents }
+}
+
+const makeDataComponent = (name, props) => {
+    const dataAttrs = Object.entries(props)
+      .map(([k, v]) => `data-${k}="${v}"`)
+      .join(" ")
+
+    return `<div data-component="${name}" ${dataAttrs}></div>`
+}
+
+const getComponent = (name, components) => {
+    const key = Object.keys(components).find(
+      k => k.toLowerCase() === name.replace(/-/g, "").toLowerCase()
+    )
+    return components[key]
 }

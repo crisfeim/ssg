@@ -7,6 +7,12 @@ export const Header = () => {
   })))
 }
 
+export const Wrapper = () => {
+    return Counter()
+}
+
+Wrapper.dynamic = false
+
 export const Br = () => {
   const { br } = van.tags
   return br()
