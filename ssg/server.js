@@ -67,7 +67,7 @@ async function generatePage(pagePath) {
   const files = walk(pagePath, SRC)
   const { slots, components } = await loadComponents(files.components)
 
-    const md = readFileSync(pagePath, "utf8")
+  const md = readFileSync(pagePath, "utf8")
   const { html: expanded, dynamicComponents } = processShortcodes(md, components)
   const content = process(expanded)
   const renderedSlots = renderSlots(slots)
