@@ -10,7 +10,7 @@ Try it online with [*GPT-3.5*][^llm7]
 
 [^llm7]: Courtesy of *llm7*
 
-[llm7]
+[LLM7]
 
 ---
 
