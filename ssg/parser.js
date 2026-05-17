@@ -1,19 +1,5 @@
 import miniVan from "mini-van-plate/van-plate"
 
-/**
- * Parser de markdown mínimo.
- * Convierte headings, bold, italic y párrafos a HTML.
- */
-export function parseMarkdown(md) {
-  return md
-    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-    .replace(/^# (.+)$/gm, "<h1>$1</h1>")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/_(.+?)_/g, "<em>$1</em>")
-    .replace(/^(?!<[h|d])(.+)$/gm, "<p>$1</p>")
-    .replace(/<p><\/p>/g, "")
-}
 
 /**
  * Parsea shortcodes del tipo [name param="value" ...] en el HTML.

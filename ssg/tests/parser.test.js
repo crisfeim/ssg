@@ -1,22 +1,5 @@
 import { test, expect } from "bun:test"
-import { parseMarkdown, parseShortcodes, processShortcodes } from "../parser.js"
-
-// ── parseMarkdown ─────────────────────────────────────────────────────────
-
-test("convierte headings", () => {
-  expect(parseMarkdown("# Hello")).toContain("<h1>Hello</h1>")
-  expect(parseMarkdown("## Hello")).toContain("<h2>Hello</h2>")
-  expect(parseMarkdown("### Hello")).toContain("<h3>Hello</h3>")
-})
-
-test("convierte bold e italic", () => {
-  expect(parseMarkdown("**bold**")).toContain("<strong>bold</strong>")
-  expect(parseMarkdown("_italic_")).toContain("<em>italic</em>")
-})
-
-test("convierte párrafos", () => {
-  expect(parseMarkdown("Hello world")).toContain("<p>Hello world</p>")
-})
+import { parseShortcodes, processShortcodes } from "../parser.js"
 
 // ── parseShortcodes ───────────────────────────────────────────────────────
 
