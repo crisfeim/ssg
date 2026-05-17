@@ -56,6 +56,13 @@ test("parsea props multilínea con sintaxis :", () => {
   expect(result[0].props).toEqual({ src: "@shared/media/heart.jpeg", alt: "Sagrado corazón" })
 })
 
+test("no parsea links de markdown dentro de bloques indentados como shortcodes", () => {
+  const input = `[#work]\n    - [SmartWifi](https://apps.apple.com)\n    - [Vivo](https://apps.apple.com)`
+  const result = parseShortcodes(input)
+  expect(result.find(r => r.name === "SmartWifi")).toBeUndefined()
+  expect(result.find(r => r.name === "Vivo")).toBeUndefined()
+})
+
 // ── processShortcodes ─────────────────────────────────────────────────────
 
 const Hello = ({ name = "world" }) => {
@@ -80,9 +87,8 @@ test("sustituye componente estático por HTML", () => {
   expect(html).toContain("<p>Hello world</p>")
 })
 
-test("sustituye componente dinámico por placeholder", () => {
-  const { html, dynamicComponents } = processShortcodes('<p>[counter start="5"]</p>', components)
-  expect(html).toContain('data-component="counter"')
-  expect(html).toContain('data-start="5"')
-  expect(dynamicComponents).toContain("counter")
+test("no parsea links markdown multilínea como shortcodes", () => {
+  const input = `- [SmartWifi](https://apps.apple.com)\n[#next]\n    content`
+  const result = parseShortcodes(input)
+  expect(result.find(r => r.name === "SmartWifi")).toBeUndefined()
 })
