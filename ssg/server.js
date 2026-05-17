@@ -52,15 +52,6 @@ document.querySelectorAll('[data-component]').forEach(el => {
 </script>`
 }
 
-function resolvePage(pathname) {
-  // /blog/article/  → src/blog/article/index.md
-  // /blog/article   → src/blog/article.md
-  if (pathname === "/" || pathname.endsWith("/")) {
-    return join(SRC, pathname, "index.md")
-  }
-  return join(SRC, pathname + ".md")
-}
-
 function urlFromChangedFile(filename) {
   // src/blog/article/index.md → /blog/article/
   // src/blog/article.md       → /blog/article
@@ -77,11 +68,8 @@ async function generatePage(pagePath) {
   const { slots, components } = await loadComponents(files.components)
 
     const md = readFileSync(pagePath, "utf8")
-  console.log("readFileSync succeeded")
   const { html: expanded, dynamicComponents } = processShortcodes(md, components)
-  console.log("processshortcodes succeded")
   const content = process(expanded)
-  console.log("process failed")
   const renderedSlots = renderSlots(slots)
   const clientScript = buildClientScript(dynamicComponents, components, files.components)
 
