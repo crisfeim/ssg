@@ -1,4 +1,7 @@
 import { marked } from "marked"
+import markedFootnote from "marked-footnote"
+
+marked.use(markedFootnote())
 
 /**
  * Parsea un selector tipo #id.class1.class2 o .class1.class2
