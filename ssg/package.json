@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "build": "bun build server.js --compile --outfile ssg.o && sudo mv ssg.o /usr/local/bin/ssg"
+  },
   "dependencies": {
     "marked": "^18.0.3",
     "marked-footnote": "^1.4.0",
