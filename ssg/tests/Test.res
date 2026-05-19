@@ -1,9 +1,9 @@
-@module("bun:test")
-external test: (string, unit => unit) => unit = "test"
+open BunTest
 
-type expectation<'a>
+test("String", () => {
+  expect("hello")->toBe("hello")
+})
 
-@module("bun:test")
-external expect: 'a => expectation<'a> = "expect"
-
-@send external toBe: (expectation<'a>, 'a) => unit = "toBe"
+test("3 * 3", () => {
+  expect(3 * 3)->toBe(9)
+})

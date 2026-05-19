@@ -1,6 +1,6 @@
 open VanJS
 
-let make = () => {
+let init = () => {
     let counter = state(0)
     span(
         "❤️ ", counter, " ",

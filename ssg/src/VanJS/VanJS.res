@@ -31,6 +31,6 @@ let a = van["tags"]["a"]
 let style = van["tags"]["style"]
 
 let add = (parent: Dom.element, child: Dom.element): Dom.element => {
-    open Van
+    open VanRS
     add(parent, [Child.Dom(child)])
 }
