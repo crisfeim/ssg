@@ -20,6 +20,14 @@ export function renderLayout({ content, slots = {}, css = [], js = [], clientScr
     </article>
   </main>
   ${s("Footer", "footer")}
+  <script type="importmap">
+  {
+    "imports": {
+      "vanjs-core": "https://cdn.jsdelivr.net/gh/vanjs-org/van/public/van-1.5.3.min.js",
+      "@rescript/runtime/": "https://esm.sh/@rescript/runtime/"
+    }
+  }
+</script>
   ${scripts}
   ${clientScript}
   <script id="__hmr__">
