@@ -23,8 +23,6 @@ export function walk(pagePath, srcRoot) {
           result.components.push(filePath)
         } else if (isMain(filePath) && dir === pageDir) {
           result.main = filePath
-        } else if (isJs(filePath)) {
-          result.js.push(filePath)
         } else if (isCss(filePath)) {
           result.css.push(filePath)
         }
@@ -38,7 +36,6 @@ export function walk(pagePath, srcRoot) {
 
 const isComponent = (filePath) => filePath.endsWith(".van.js")
 const isMain     = (filePath) => filePath.endsWith("Main.mjs")
-const isJs       = (filePath) => filePath.endsWith(".js") && !filePath.endsWith(".mjs")
 const isCss      = (filePath) => filePath.endsWith(".css")
 
 /**
