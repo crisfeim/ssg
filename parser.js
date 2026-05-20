@@ -62,16 +62,11 @@ export function processShortcodes(html, components) {
   for (const { raw, name, props } of shortcodes) {
     const comp = getComponent(name, components)
     if (!comp) {
-      console.warn(`Component not found: ${name}`)
+      html = html.replace(raw, makeDataComponent(name, props))
       continue
     }
-
-    if (comp.dynamic) {
-      html = html.replace(raw, makeDataComponent(name, props))
-      if (!dynamicComponents.includes(name)) dynamicComponents.push(name)
-    } else {
-      html = html.replace(raw, comp(props).render())
-    }
+    
+    html = html.replace(raw, comp(props).render())
   }
 
   return { html, dynamicComponents }
