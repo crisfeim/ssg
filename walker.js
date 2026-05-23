@@ -1,5 +1,5 @@
 import { readdirSync, statSync } from "fs"
-import { join, dirname, relative } from "path"
+import { join, dirname, basename, relative } from "path"
 
 /**
  * Dado el path absoluto de un index.md, devuelve todos los archivos
@@ -35,7 +35,11 @@ export function walk(pagePath, srcRoot) {
 }
 
 const isComponent = (filePath) => filePath.endsWith(".van.js")
-const isMain     = (filePath) => filePath.endsWith("Main.mjs")
+const isMain = (filePath) => {
+  const dirName = basename(dirname(filePath)).toLowerCase()
+  const fileName = basename(filePath).toLowerCase()
+  return fileName === `${dirName}.mjs`
+}
 const isCss      = (filePath) => filePath.endsWith(".css")
 
 /**
