@@ -1,6 +1,20 @@
-open VanJS
+open JsxDom
 
-switch Document.getElementById("root") {
-| Some(el) => add(el, Counter.init({ start: 1 }))->ignore
-| None => add(Document.body, (p("Root element not found")))->ignore
+module Input = {
+    let init = (props) => {
+        let selectedItem = VanJS.state("Empanadas")
+
+        <div className="ios-list iphone margin-x-auto">
+            <input
+                type_="radio"
+                id="none"
+                hidden=true
+            />
+            <div className="detail">
+            <span className="title">
+                {() => selectedItem.val}
+            </span>
+            </div>
+        </div>
+    }
 }

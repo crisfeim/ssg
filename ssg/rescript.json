@@ -14,5 +14,10 @@
   ],
   "bsc-flags": [
       "-open RescriptCore"
-  ]
+  ],
+    "jsx": {
+        "version": 4,
+        "mode": "automatic",
+        "module": "VanJSX"
+    }
 }
