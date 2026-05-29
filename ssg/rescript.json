@@ -12,7 +12,7 @@
   "dependencies": [
       "@rescript/core"
   ],
-  "bsc-flags": [
+  "compiler-flags": [
       "-open RescriptCore"
   ]
 }

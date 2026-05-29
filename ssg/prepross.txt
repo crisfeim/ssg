@@ -1,0 +1,60 @@
+let parseSelector = (sel: string): Selector.t =>
+   // let idRe = makeRegex("#([a-z][a-z0-9-_]*)", "")
+   // let classRe = makeRegex("\\.([a-z][a-z0-9-_]*)", "g")
+
+   // let id = switch exec(idRe, sel)->Nullable.toOption {
+   // | None => None
+   // | Some(m) =>
+   //   let captures = RegExp.Result.matches(m)
+   //   captures[0]
+   // }
+
+   // let classes = []
+   // let continue = ref(true)
+   // while continue.contents {
+   //   switch exec(classRe, sel)->Nullable.toOption {
+   //   | None => continue := false
+   //   | Some(m) =>
+   //     let captures = RegExp.Result.matches(m)
+   //     switch captures[0] {
+   //     | Some(v) => Array.push(classes, v)
+   //     | None => ()
+   //     }
+   //   }
+   // }
+
+   // {id, classes}
+   {id: None, classes: []}
+
+
+// ─── Block-selector detection ────────────────────────────────────────────────
+
+/**
+ * Returns true if the line is exactly a block selector — e.g. "[#id.cls]" —
+ * and NOT a shortcode "[Counter start="5"]" or a markdown link "[text](url)".
+ */
+let isBlockSelector = (line: string): bool =>
+  makeRegex("^\\s*\\[([#.][\\w.\\-#]*)\\]\\s*$", "")->regexTest(line)
+
+let extractSelector = (line: string): string =>
+  line->Js.String2.trim->Js.String2.slice(~from=1, ~to_=-1)
+
+// ─── Indentation helpers ─────────────────────────────────────────────────────
+
+/** Indentation level: each tab or pair of spaces counts as 1 unit. */
+let indentLevel = (line: string): int => {
+  // let indent = switch regexExec(makeRegex("^(\\s*)", ""), line)->Nullable.toOption {
+  // | None => ""
+  // | Some(m) =>
+  //   switch RegExp.Result.matches(m)[0] {
+  //   | Some(v) => v
+  //   | None => ""
+  //   }
+  // }
+  // let spaces = ref(0)
+  // String.split(indent, "")->Array.forEach(ch =>
+  //   spaces := spaces.contents + (ch === "\t" ? 2 : 1)
+  // )
+  // spaces.contents / 2
+  0
+}

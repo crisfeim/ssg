@@ -1,0 +1,97 @@
+// // Preprocessor.res
+// // Processes the extended markdown format:
+// //   1. Parses indentation-based block selectors like [#id.class]
+// //   2. Renders inner content with marked (CommonMark + footnotes)
+// //   3. Wraps blocks in <div id="..." class="...">
+
+// // ─── Externals ───────────────────────────────────────────────────────────────
+
+@module("marked") external markedLib: {..} = "marked"
+@module("marked-footnote") external markedFootnote: unit => 'a = "default"
+
+// Call marked.use(markedFootnote()) once at module load
+let () = markedLib["use"](markedFootnote())
+
+/** marked(text) → HTML string */
+let markedRender = (text: string): string => markedLib["parse"](text)
+
+@new external makeRegex: (string, string) => Js.Re.t = "RegExp"
+@send external regexTest: (Js.Re.t, string) => bool = "test"
+@send external exec: (RegExp.t, string) => Nullable.t<RegExp.Result.t> = "exec"
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+type selector = {
+  id: option<string>,
+  classes: array<string>,
+}
+
+type rec node =
+  | Block({selector: string, children: array<node>})
+  | Text({lines: array<string>})
+
+// ─── Selector parsing ────────────────────────────────────────────────────────
+
+/**
+ * Parses a CSS-like selector string such as "#id.class1.class2".
+ * Returns the id (if any) and list of classes.
+ */
+ let parseSelector = (sel: string): selector => {
+   let idRe = makeRegex("#([a-z][a-z0-9-_]*)", "")
+   let classRe = makeRegex("\\.([a-z][a-z0-9-_]*)", "g")
+
+   let id = switch exec(idRe, sel)->Nullable.toOption {
+   | None => None
+   | Some(m) =>
+     let captures = RegExp.Result.matches(m)
+     captures[0]
+   }
+
+   let classes = []
+   let continue = ref(true)
+   while continue.contents {
+     switch exec(classRe, sel)->Nullable.toOption {
+     | None => continue := false
+     | Some(m) =>
+       let captures = RegExp.Result.matches(m)
+       switch captures[0] {
+       | Some(v) => Array.push(classes, v)
+       | None => ()
+       }
+     }
+   }
+
+   {id, classes}
+ }
+
+// ─── Block-selector detection ────────────────────────────────────────────────
+
+/**
+ * Returns true if the line is exactly a block selector — e.g. "[#id.cls]" —
+ * and NOT a shortcode "[Counter start="5"]" or a markdown link "[text](url)".
+ */
+let isBlockSelector = (line: string): bool =>
+  makeRegex("^\\s*\\[([#.][\\w.\\-#]*)\\]\\s*$", "")->regexTest(line)
+
+let extractSelector = (line: string): string =>
+  line->Js.String2.trim->Js.String2.slice(~from=1, ~to_=-1)
+
+// ─── Indentation helpers ─────────────────────────────────────────────────────
+
+/** Indentation level: each tab or pair of spaces counts as 1 unit. */
+let indentLevel = (line: string): int => {
+  // let indent = switch regexExec(makeRegex("^(\\s*)", ""), line)->Nullable.toOption {
+  // | None => ""
+  // | Some(m) =>
+  //   switch RegExp.Result.matches(m)[0] {
+  //   | Some(v) => v
+  //   | None => ""
+  //   }
+  // }
+  // let spaces = ref(0)
+  // String.split(indent, "")->Array.forEach(ch =>
+  //   spaces := spaces.contents + (ch === "\t" ? 2 : 1)
+  // )
+  // spaces.contents / 2
+  0
+}
