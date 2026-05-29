@@ -12,8 +12,8 @@ module Options = {
   }
 }
 
-let slotHtml = (slots: Dict.t<string>, name: string, tag: string): string =>
-  switch Dict.get(slots, name) {
+let make = (slots: Dict.t<string>, ~tag: string, ~slot: string): string =>
+  switch Dict.get(slots, slot) {
   | None => ""
   | Some(inner) => `<${tag}>${inner}</${tag}>`
   }
@@ -157,20 +157,18 @@ let hmrScriptBody: string = `
 let hmrScript = `<script id="__hmr__">${hmrScriptBody}</script>`
 
 let render = ({content, slots, css, js, clientScript}: Options.t): string => {
-  let styles =
-    css
+  let styles = css
     ->Array.map(path => `<link rel="stylesheet" href="/${path}">`)
     ->Array.join("\n")
 
-  let scripts =
-    js
+  let scripts = js
     ->Array.map(path => `<script src="/${path}"></script>`)
     ->Array.join("\n")
 
-  let header = slotHtml(slots, "Header", "header")
-  let pagehead = slotHtml(slots, "Pagehead", "div")
-  let pagefoot = slotHtml(slots, "Pagefoot", "footer")
-  let footer = slotHtml(slots, "Footer", "footer")
+  let header   = slots->make(~tag="header", ~slot="Header")
+  let pagehead = slots->make(~tag="div"   , ~slot="Pagehead")
+  let pagefoot = slots->make(~tag="footer", ~slot="Pagefoot")
+  let footer   = slots->make(~tag="footer", ~slot="Footer")
 
   `<!DOCTYPE html>
 <html lang="en">

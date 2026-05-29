@@ -54,7 +54,7 @@ let directoryList = (srcRoot: string, pagePath: string): array<string> => {
  * (css, js, components) in scope, ordered from most general to most specific.
  */
 let walk = (pagePath: string, srcRoot: string): Result.t => {
-  let dirs = directoryList(srcRoot, pagePath)
+let dirs = directoryList(srcRoot, pagePath)
 
   let css = []
   let js = []
@@ -65,14 +65,10 @@ let walk = (pagePath: string, srcRoot: string): Result.t => {
       readdirSync(dir)
       ->Array.map(f => join2(dir, f))
       ->Belt.SortArray.stableSortBy((a, b) => compare(a, b))
-    } catch {
-    | _ => []
-    }
+    } catch { | _ => [] }
 
     files->Array.forEach(filePath => {
-      let stat = try Some(statSync(filePath)) catch {
-      | _ => None
-      }
+      let stat = try Some(statSync(filePath)) catch { | _ => None }
       switch stat {
       | None => ()
       | Some(s) =>
