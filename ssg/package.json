@@ -1,11 +1,11 @@
 {
-  "name": "starter-bun-rescript-vanjs",
+  "name": "ssg",
   "module": "index.ts",
   "type": "module",
   "scripts": {
     "serve": "bun --hot index.html",
     "res:clean": "rescript clean",
-    "res:dev": "rescript -w",
+    "res:dev": "rescript watch",
     "bundle": "bun build src/Main.mjs --outfile=dist/bundle.js",
     "bundle:dev": "watchexec -w src -- bun run bundle",
     "dev": "bun run serve & bun run res:dev",

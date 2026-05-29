@@ -1,5 +1,5 @@
 {
-  "name": "bun-rescript-vanjs",
+  "name": "ssg",
   "sources": [
       { "dir": "src", "subdirs": true },
       { "dir": "tests", "subdirs": true, "type": "dev" }
