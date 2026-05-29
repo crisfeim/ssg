@@ -212,7 +212,7 @@ let rec renderNodes = (nodes: array<node>): string =>  nodes
   // ─── Public API ──────────────────────────────────────────────────────────────
 
   /** Processes the extended markdown text and returns an HTML string. */
-  let process = (text: string): string => {
+  let parse = (text: string): string => {
     let lines = String.split(text, "\n")
     let nodes = parseBlocks(lines)
     renderNodes(nodes)

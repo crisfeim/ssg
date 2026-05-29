@@ -4,15 +4,9 @@
 @module("mini-van-plate/van-plate") external miniVan: 'a = "default"
 @val external globalThis: {..} = "globalThis"
 
-// opaque — these are JS functions
-type vanNode
-@send external render: vanNode => string = "render"
-type props = dict<string>
-type component = props => vanNode
-
 type result = {
-    slots: dict<component>,
-    components: dict<component>,
+    slots: dict<Component.t>,
+    components: dict<Component.t>,
 }
 
 let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
@@ -26,7 +20,7 @@ let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"
 
  @val external import: string => promise<dict<'a>> = "import"
 
-let loadComponents = async (componentPaths: array<string>): result => {
+let load = async (componentPaths: array<string>): result => {
   globalThis["van"] = miniVan
 
   let slots = dict{}
@@ -42,7 +36,7 @@ let loadComponents = async (componentPaths: array<string>): result => {
     exports->Array.forEach(((name, value)) => {
       // Only register exported functions
       if %raw(`typeof value === "function"`) {
-        let implementation: component = value
+        let implementation: Component.t = value
         if isSlot(name) {
           slots->Dict.set(name, implementation)
         } else {
@@ -59,10 +53,10 @@ let loadComponents = async (componentPaths: array<string>): result => {
  * Renders each slot component to an HTML string by calling
  * `component().render()` (mini-van-plate server API).
  */
-let renderSlots = (slots: dict<component>): dict<string> => {
+let renderSlots = (slots: dict<Component.t>): dict<string> => {
     let rendered = dict{}
     slots->Dict.toArray->Array.forEach(((name, comp)) => {
-        let html = comp(dict{})->render
+        let html = comp(dict{})->Component.render
         rendered->Dict.set(name, html)
     })
     rendered

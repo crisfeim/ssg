@@ -1,9 +1,8 @@
 @module("mini-van-plate/van-plate") external miniVan: 'a = "default"
 @val external globalThis: {..} = "globalThis"
 
-type component
 type result = {
-  html: string,
+  md: string,
   dynamicComponents: array<string>,
 }
 
@@ -14,7 +13,7 @@ type result = {
 @send external replace: (string, RegExp.t, (string, string, string) => string) => string = "replace"
 
 @send external render: ({..}) => string = "render"
-let callComponent = (comp: component, props: dict<string>): string =>
+let callComponent = (comp: Component.t, props: dict<string>): string =>
   (comp->Obj.magic)(props)->render
 
 // ─── Normalization ───────────────────────────────────────────────────────────
@@ -126,7 +125,7 @@ let makeDataComponent = (name: string, props: dict<string>): string => {
   `<div data-component="${name}" ${dataAttrs}></div>`
 }
 
-let getComponent = (name: string, components: dict<component>): option<component> => {
+let getComponent = (name: string, components: dict<Component.t>): option<Component.t> => {
   let needle = name->String.replaceRegExp(makeRegex("-", "g"), "")->String.toLowerCase
   Dict.keysToArray(components)
   ->Array.find(k => String.toLowerCase(k) === needle)
@@ -135,12 +134,12 @@ let getComponent = (name: string, components: dict<component>): option<component
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
-let process = (html: string, components: dict<component>): result => {
+let render = (md: string, components: dict<Component.t>): result => {
   globalThis["van"] = miniVan
 
-  let shortcodes = parse(html)
+  let shortcodes = parse(md)
   let dynamicComponents = []
-  let currentHtml = ref(html)
+  let currentMd = ref(md)
 
   shortcodes->Array.forEach(({raw, name, props}) => {
     switch getComponent(name, components) {
@@ -148,16 +147,16 @@ let process = (html: string, components: dict<component>): result => {
     | Some(comp) =>
       let isDynamic: bool = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
       if isDynamic {
-        currentHtml := String.replace(currentHtml.contents, raw, makeDataComponent(name, props))
+        currentMd := String.replace(currentMd.contents, raw, makeDataComponent(name, props))
         if !(Array.includes(dynamicComponents, name)) {
           Array.push(dynamicComponents, name)
         }
       } else {
         let rendered: string = callComponent(comp, props)
-        currentHtml := String.replace(currentHtml.contents, raw, rendered)
+        currentMd := String.replace(currentMd.contents, raw, rendered)
       }
     }
   })
 
-  {html: currentHtml.contents, dynamicComponents}
+  {md: currentMd.contents, dynamicComponents}
 }

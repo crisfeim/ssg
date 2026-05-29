@@ -30,20 +30,20 @@ beforeAll(() => {
 afterAll(() => rmSync(tmp, {"recursive": true, "force": true}))
 
 testAsync("detectects reserved slots correctly", async () => {
-  let {slots, components} = await Components.loadComponents([join(tmp, "Lib.van.js")])
+  let {slots, components} = await Components.load([join(tmp, "Lib.van.js")])
   expect(Dict.keysToArray(slots))->toContain("Header")
   expect(Dict.keysToArray(components))->toContain("Hello")
   expect(Dict.keysToArray(components))->not_->toContain("Header")
 })
 
 testAsync("dynamic components are parsed as components and not slots", async () => {
-    let {slots, components} = await Components.loadComponents([join(tmp, "Counter.van.js")])
+    let {slots, components} = await Components.load([join(tmp, "Counter.van.js")])
     expect(Dict.keysToArray(components))->toContain("Counter")
     expect(Dict.keysToArray(slots))->not_->toContain("Counter")
 })
 
 testAsync("renderSlots returns correct HTML string", async () => {
-    let {slots, _} = await Components.loadComponents([join(tmp, "Lib.van.js")])
+    let {slots, _} = await Components.load([join(tmp, "Lib.van.js")])
     let rendered = Components.renderSlots(slots)
     expect(Dict.getUnsafe(rendered, "Header"))->toBe("<h1>My Blog</h1>")
 })
