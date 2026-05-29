@@ -6,21 +6,23 @@
 @send external replaceRegExpBy: (string, RegExp.t, string) => string = "replace"
 @new external makeRegex: (string, string) => RegExp.t = "RegExp"
 
-let clientSrc = (componentPaths: array<string>): string =>
-  componentPaths
-  ->Array.map(path => {
-    let src = readFileSync(path, "utf8")
-    src->replaceRegExpBy(makeRegex("^export\\s+", "gm"), "")
-  })
+let clientSrc = (componentPaths: array<string>): string => componentPaths
+  ->Array.map(path => readFileSync(path, "utf8")->replaceRegExpBy(makeRegex("^export\\s+", "gm"), ""))
   ->Array.join("\n")
 
-let clientScript = (dynamicComponents: array<string>, components: dict<Component.t>, componentPaths: array<string>): string => {
+let clientScript = (
+  dynamicComponents: array<string>,
+  components: dict<Component.t>,
+  componentPaths: array<string>,
+): string => {
   if Array.length(dynamicComponents) === 0 { "" }
   else {
-    let registryEntries = dynamicComponents
+    let registryEntries =
+      dynamicComponents
       ->Array.map(name => {
-        let key = Js.Dict.keys(components)
-            ->Belt.Array.getBy(k => String.toLowerCase(k) === String.toLowerCase(%raw(`name.replace(/-/g, "")`)))
+        let key = Dict.keysToArray(components)->Array.find(k =>
+            String.toLowerCase(k) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
+          )
         switch key {
         | None => ""
         | Some(k) => `registry["${name}"] = ${k}`
@@ -49,19 +51,19 @@ let generatePage = async (pagePath: string, srcRoot: string, isServing: bool): s
   let files = Walker.walk(pagePath, srcRoot)
   let {slots, components} = await Components.load(files.components)
 
-  let raw  = readFileSync(pagePath, "utf8")
+  let raw = readFileSync(pagePath, "utf8")
   let {md, dynamicComponents} = Shortcodes.render(raw, components)
-  let html  = Markdown.parse(md)
+  let html = Markdown.parse(md)
   let slots = Components.renderSlots(slots)
 
   let rawClientScript = clientScript(dynamicComponents, components, files.components)
 
   let clientScript = isServing
-      ? rawClientScript
-      : %raw(`rawClientScript.replace(/<script id="__hmr__">[\s\S]*?<\/script>/, "")`)
+    ? rawClientScript
+    : rawClientScript->replaceRegExpBy(makeRegex(`<script id="__hmr__">[\s\S]*?<\/script>`, ""), "")
 
   let css = files.css->Array.map(p => relative(srcRoot, p))
-  let js  = files.js ->Array.map(p => relative(srcRoot, p))
+  let js = files.js->Array.map(p => relative(srcRoot, p))
 
   Layout.render({content: html, slots, css, js, clientScript})
 }
