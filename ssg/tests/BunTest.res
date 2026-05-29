@@ -1,5 +1,6 @@
 // BunTest.res
 @module("bun:test") external test: (string, unit => unit) => unit = "test"
+@module("bun:test") external testAsync: (string, unit => promise<unit>) => unit = "test"
 @module("bun:test") external beforeAll: (unit => unit) => unit = "beforeAll"
 @module("bun:test") external afterAll: (unit => unit) => unit = "afterAll"
 
