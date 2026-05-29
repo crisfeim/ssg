@@ -12,7 +12,9 @@
     "test": "bun test"
   },
   "private": true,
-  "devDependencies": {},
+  "devDependencies": {
+    "rescript": "^12.3.0"
+  },
   "dependencies": {
     "@rescript/core": "^1.6.1",
     "vanjs-core": "^1.5.5"

@@ -9,7 +9,7 @@
     "in-source": true
   },
   "suffix": ".mjs",
-  "bs-dependencies": [
+  "dependencies": [
       "@rescript/core"
   ],
   "bsc-flags": [

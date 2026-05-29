@@ -8,7 +8,7 @@ open BunTest
 @val external importMetaDir: string = "import.meta.dir"
 
 let tmp = join(importMetaDir, "tmp-test")
-let createEmptyFileAtTmp = (path) => writeFileSync(join(tmp, path), "")
+let createEmptyFileAtTmp = path => writeFileSync(join(tmp, path), "")
 
 beforeAll(() => {
   mkdirSync(join(tmp, "src/blog/some-article"), {"recursive": true})
@@ -40,10 +40,7 @@ test("walker retrieves all scoped files for a nested article", () => {
     join(tmp, "src/blog/some-article/style.css"),
   ])
 
-  expect(result.js)->toEqual([
-    join(tmp, "src/global.js"),
-    join(tmp, "src/blog/greeting.js"),
-  ])
+  expect(result.js)->toEqual([join(tmp, "src/global.js"), join(tmp, "src/blog/greeting.js")])
 
   expect(result.components)->toEqual([
     join(tmp, "src/Layout.van.js"),
@@ -57,15 +54,9 @@ test("walker retrieves only high level scope files for a non-nested page", () =>
   let pagePath = join(tmp, "src/blog/index.md")
   let result = Walker.walk(pagePath, src)
 
-  expect(result.css)->toEqual([
-    join(tmp, "src/global.css"),
-    join(tmp, "src/blog/style.css"),
-  ])
+  expect(result.css)->toEqual([join(tmp, "src/global.css"), join(tmp, "src/blog/style.css")])
 
-  expect(result.js)->toEqual([
-    join(tmp, "src/global.js"),
-    join(tmp, "src/blog/greeting.js"),
-  ])
+  expect(result.js)->toEqual([join(tmp, "src/global.js"), join(tmp, "src/blog/greeting.js")])
 
   expect(result.components)->toEqual([
     join(tmp, "src/Layout.van.js"),

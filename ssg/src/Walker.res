@@ -3,11 +3,11 @@
 // collecting .css, .js, and .van.js files in scope order.
 
 module Result = {
-    type t = {
-        css: array<string>,
-        js: array<string>,
-        components: array<string>,
-    }
+  type t = {
+    css: array<string>,
+    js: array<string>,
+    components: array<string>,
+  }
 }
 
 // ─── Node / Bun externals ────────────────────────────────────────────────────
@@ -61,16 +61,18 @@ let walk = (pagePath: string, srcRoot: string): Result.t => {
   let components = []
 
   dirs->Array.forEach(dir => {
-    let files =
-      try {
-        readdirSync(dir)
-            ->Array.map(f => join2(dir, f))
-            ->Belt.SortArray.stableSortBy((a, b) => compare(a, b)
-        )
-      } catch { | _ => [] }
+    let files = try {
+      readdirSync(dir)
+      ->Array.map(f => join2(dir, f))
+      ->Belt.SortArray.stableSortBy((a, b) => compare(a, b))
+    } catch {
+    | _ => []
+    }
 
     files->Array.forEach(filePath => {
-      let stat = try Some(statSync(filePath)) catch {| _ => None}
+      let stat = try Some(statSync(filePath)) catch {
+      | _ => None
+      }
       switch stat {
       | None => ()
       | Some(s) =>
