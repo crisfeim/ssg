@@ -1,9 +1,9 @@
-@module("bun:test")
-external test: (string, unit => unit) => unit = "test"
+// BunTest.res
+@module("bun:test") external test: (string, unit => unit) => unit = "test"
+@module("bun:test") external beforeAll: (unit => unit) => unit = "beforeAll"
+@module("bun:test") external afterAll: (unit => unit) => unit = "afterAll"
 
 type expectation<'a>
-
-@module("bun:test")
-external expect: 'a => expectation<'a> = "expect"
-
+@module("bun:test") external expect: 'a => expectation<'a> = "expect"
 @send external toBe: (expectation<'a>, 'a) => unit = "toBe"
+@send external toEqual: (expectation<'a>, 'a) => unit = "toEqual"
