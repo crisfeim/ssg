@@ -1,4 +1,3 @@
-// Walker.res
 // Traverses the directory tree from srcRoot up to the page's directory,
 // collecting .css, .js, and .van.js files in scope order.
 

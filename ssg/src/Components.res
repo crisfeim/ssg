@@ -1,4 +1,3 @@
-// Components.res
 // Loads .van.js component files and classifies them as either
 // layout slots (Header, Footer, Pagehead, Pagefoot) or page components.
 

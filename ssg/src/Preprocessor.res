@@ -1,4 +1,3 @@
-// Preprocessor.res
 // Processes the extended markdown format:
 //   1. Parses indentation-based block selectors like [#id.class]
 //   2. Renders inner content with marked (CommonMark + footnotes)

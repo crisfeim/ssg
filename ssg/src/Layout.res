@@ -1,4 +1,3 @@
-// Layout.res
 // Renders the full HTML page shell, injecting CSS links, JS scripts,
 // client-side component hydration, and the HMR dev-server script.
 
