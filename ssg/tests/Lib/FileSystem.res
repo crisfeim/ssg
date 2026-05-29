@@ -1,0 +1,5 @@
+@module("fs") external mkdirSync: (string, {..}) => unit = "mkdirSync"
+@module("fs") external writeFileSync: (string, string) => unit = "writeFileSync"
+@module("fs") external rmSync: (string, {..}) => unit = "rmSync"
+@module("path") external join: (string, string) => string = "join"
+@val external importMetaDir: string = "import.meta.dir"

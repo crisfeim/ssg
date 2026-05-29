@@ -1,11 +1,6 @@
 // Walker_test.res
 open BunTest
-
-@module("fs") external mkdirSync: (string, {..}) => unit = "mkdirSync"
-@module("fs") external writeFileSync: (string, string) => unit = "writeFileSync"
-@module("fs") external rmSync: (string, {..}) => unit = "rmSync"
-@module("path") external join: (string, string) => string = "join"
-@val external importMetaDir: string = "import.meta.dir"
+open FileSystem
 
 let tmp = join(importMetaDir, "tmp-test")
 let createEmptyFileAtTmp = path => writeFileSync(join(tmp, path), "")

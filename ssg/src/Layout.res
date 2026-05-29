@@ -7,6 +7,7 @@ type options = {
     css: array<string>,
     js: array<string>,
     clientScript: string,
+    isServing: bool
 }
 
 let make = (slots: Dict.t<string>, ~tag: string, ~slot: string): string =>
@@ -15,7 +16,7 @@ let make = (slots: Dict.t<string>, ~tag: string, ~slot: string): string =>
   | Some(inner) => `<${tag}>${inner}</${tag}>`
   }
 
-let hmrScriptBody: string = `
+let hmr: string = `
 (() => {
   if (window.__hmr_active__) return
   window.__hmr_active__ = true
@@ -151,9 +152,9 @@ let hmrScriptBody: string = `
   }
 })()
 `
-let hmrScript = `<script id="__hmr__">${hmrScriptBody}</script>`
+let hmrScript = `<script id="__hmr__">${hmr}</script>`
 
-let render = ({content, slots, css, js, clientScript}: options): string => {
+let render = ({content, slots, css, js, clientScript, isServing}: options): string => {
   let styles = css
     ->Array.map(path => `<link rel="stylesheet" href="/${path}">`)
     ->Array.join("\n")
@@ -166,6 +167,8 @@ let render = ({content, slots, css, js, clientScript}: options): string => {
   let pagehead = slots->make(~tag="div"   , ~slot="Pagehead")
   let pagefoot = slots->make(~tag="footer", ~slot="Pagefoot")
   let footer   = slots->make(~tag="footer", ~slot="Footer")
+
+  let hmrScript = isServing ? hmrScript : ""
 
   `<!DOCTYPE html>
 <html lang="en">
