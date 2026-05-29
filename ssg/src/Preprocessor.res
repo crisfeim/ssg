@@ -21,11 +21,9 @@ let markedRender = (text: string): string => markedLib["parse"](text)
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-module Selector = {
-    type t = {
-        id: option<string>,
-        classes: array<string>,
-    }
+type selector = {
+    id: option<string>,
+    classes: array<string>,
 }
 
 type rec node =
@@ -38,7 +36,7 @@ type rec node =
  * Parses a CSS-like selector string such as "#id.class1.class2".
  * Returns the id (if any) and list of classes.
  */
- let parseSelector = (selector: string): Selector.t => {
+ let parseSelector = (selector: string): selector => {
     let id_regex    = makeRegex("#([a-z][a-z0-9-_]*)", "")
     let class_regex = makeRegex("\\.([a-z][a-z0-9-_]*)", "g")
 

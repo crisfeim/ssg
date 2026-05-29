@@ -2,12 +2,10 @@
 // Traverses the directory tree from srcRoot up to the page's directory,
 // collecting .css, .js, and .van.js files in scope order.
 
-module Result = {
-  type t = {
+type result = {
     css: array<string>,
     js: array<string>,
     components: array<string>,
-  }
 }
 
 // ─── Node / Bun externals ────────────────────────────────────────────────────
@@ -53,7 +51,7 @@ let directoryList = (srcRoot: string, pagePath: string): array<string> => {
  * Given the absolute path of a page and the source root, returns all files
  * (css, js, components) in scope, ordered from most general to most specific.
  */
-let walk = (pagePath: string, srcRoot: string): Result.t => {
+let walk = (pagePath: string, srcRoot: string): result => {
 let dirs = directoryList(srcRoot, pagePath)
 
   let css = []

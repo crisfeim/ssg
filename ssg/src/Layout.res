@@ -2,14 +2,12 @@
 // Renders the full HTML page shell, injecting CSS links, JS scripts,
 // client-side component hydration, and the HMR dev-server script.
 
-module Options = {
-  type t = {
+type options = {
     content: string,
     slots: Dict.t<string>,
     css: array<string>,
     js: array<string>,
     clientScript: string,
-  }
 }
 
 let make = (slots: Dict.t<string>, ~tag: string, ~slot: string): string =>
@@ -156,7 +154,7 @@ let hmrScriptBody: string = `
 `
 let hmrScript = `<script id="__hmr__">${hmrScriptBody}</script>`
 
-let render = ({content, slots, css, js, clientScript}: Options.t): string => {
+let render = ({content, slots, css, js, clientScript}: options): string => {
   let styles = css
     ->Array.map(path => `<link rel="stylesheet" href="/${path}">`)
     ->Array.join("\n")

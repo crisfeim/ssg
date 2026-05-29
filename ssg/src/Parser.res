@@ -4,7 +4,7 @@
 @val external globalThis: {..} = "globalThis"
 
 type component
-type processResult = {
+type result = {
   html: string,
   dynamicComponents: array<string>,
 }
@@ -137,7 +137,7 @@ let getComponent = (name: string, components: dict<component>): option<component
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
-let process = (html: string, components: dict<component>): processResult => {
+let process = (html: string, components: dict<component>): result => {
   globalThis["van"] = miniVan
 
   let shortcodes = parse(html)
