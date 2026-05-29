@@ -5,7 +5,8 @@
   "scripts": {
     "res:clean": "rescript clean",
     "res:dev": "rescript watch",
-    "dev": "bun run res:dev",
+    "serve": "bun src/Server.mjs",
+    "dev": "bun run res:dev & bun run serve",
     "test": "bun test"
   },
   "private": true,
