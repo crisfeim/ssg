@@ -15,3 +15,7 @@ module RequestParser = {
 test("request parser correctly parses assets", () => {
     expect(RequestParser.parse("some.png"))->toBe(Asset)
 })
+
+test("request parser correctyl parsers index", () => {
+    expect(RequestParser.parse("src/some/"))->toBe(Index)
+})
