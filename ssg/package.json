@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@rescript/core": "^1.6.1",
+    "mini-van-plate": "^0.6.3",
     "vanjs-core": "^1.5.5"
   }
 }

@@ -10,3 +10,5 @@ type expectation<'a>
 @send external toContain: (expectation<'a>, 'b) => unit = "toContain"
 @send external toBeLessThan: (expectation<int>, int) => unit = "toBeLessThan"
 @get external not_: expectation<'a> => expectation<'a> = "not"
+@send external toHaveLength: (expectation<array<'a>>, int) => unit = "toHaveLength"
+@send external toBeUndefined: expectation<'a> => unit = "toBeUndefined"
