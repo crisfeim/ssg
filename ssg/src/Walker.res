@@ -51,31 +51,32 @@ let directoryList = (srcRoot: string, pagePath: string): array<string> => {
  * (css, js, components) in scope, ordered from most general to most specific.
  */
 let walk = (pagePath: string, srcRoot: string): result => {
+	open Array
 	let dirs = directoryList(srcRoot, pagePath)
 
 	let css = []
 	let js = []
 	let components = []
 
-	dirs->Array.forEach(dir => {
+	dirs->forEach(dir => {
 		let files = try {
 			readdirSync(dir)
-			->Array.map(f => join2(dir, f))
-			->Belt.SortArray.stableSortBy((a, b) => compare(a, b))
+			->map(f => join2(dir, f))
+			->Belt.SortArray.stableSortBy((a, b) => Pervasives.compare(a, b))
 		} catch { | _ => [] }
 
-		files->Array.forEach(filePath => {
+		files->forEach(filePath => {
 			let stat = try Some(statSync(filePath)) catch { | _ => None }
 			switch stat {
 			| None => ()
 			| Some(s) =>
 				if isFile(s) {
 					if isComponent(filePath) {
-						let _ = Array.push(components, filePath)
+						components->push(filePath)
 					} else if isJs(filePath) {
-						let _ = Array.push(js, filePath)
+						js->push(filePath)
 					} else if isCss(filePath) {
-						let _ = Array.push(css, filePath)
+						css->push(filePath)
 					}
 				}
 			}
