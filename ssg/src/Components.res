@@ -20,15 +20,15 @@ let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"
 
 @val external import: string => promise<dict<'a>> = "import"
 
-let load = async (componentPaths: array<string>): result => {
+let load = async (paths: array<string>): result => {
 	open Array
   globalThis["van"] = miniVan
 
   let slots = dict{}
   let components = dict{}
 
-  for i in 0 to componentPaths->length - 1 {
-  	let path = componentPaths->getUnsafe(i)
+  for i in 0 to paths->length - 1 {
+  	let path = paths->getUnsafe(i)
    	let url = `${path}?t=${Date.now()->Float.toString}`
 
   	let exports = (await import(url))->Dict.toArray
