@@ -26,9 +26,8 @@ let directoryAncestorsFrom = (page: string, root: string): array<string> => {
     relative(root, dirname(page))
      	->split("/")
       ->reduce([root], (acc, part) => {
-      		let last = acc->at(-1)->Option.getUnsafe
-      		let next = join2(last, part)
-        	acc->push(next)
+      		let path = join2(acc->last->Option.getUnsafe, part)
+       		acc->push(path)
          	acc
       })
   }

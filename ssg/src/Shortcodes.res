@@ -1,3 +1,5 @@
+open Regex
+
 @module("mini-van-plate/van-plate") external miniVan: 'a = "default"
 @val external globalThis: {..} = "globalThis"
 
@@ -6,12 +8,7 @@ type result = {
 	dynamicComponents: array<string>,
 }
 
-// ─── Regex helpers ───────────────────────────────────────────────────────────
-
-@new external makeRegex: (string, string) => RegExp.t = "RegExp"
-@send external exec: (RegExp.t, string) => Nullable.t<RegExp.Result.t> = "exec"
-@send external replace: (string, RegExp.t, (string, string, string) => string) => string = "replace"
-
+// ─── Bindings ───────────────────────────────────────────────────────────
 @send external render: ({..}) => string = "render"
 let callComponent = (comp: Component.t, props: dict<string>): string =>
 	(comp->Obj.magic)(props)->render
