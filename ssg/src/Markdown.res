@@ -29,7 +29,7 @@ type rec node =
 	| Block({selector: string, children: array<node>})
 	| Text({lines: array<string>})
 
-// ─── Selector parsing ────────────────────────────────────────────────────────
+// ─── Dom selector parsing ────────────────────────────────────────────────────────
 
 /**
  * Parses a CSS-like selector string such as "#id.class1.class2".
