@@ -30,12 +30,10 @@ let load = async (componentPaths: array<string>): result => {
   	let path = Array.getUnsafe(componentPaths, i)
    	let url = `${path}?t=${Date.now()->Float.toString}`
 
-    // Dynamic import — returns a JS module object
   	let exports = (await import(url))->Dict.toArray
 
 	  exports->Array.forEach(((name, value)) => {
-			// Only register exported functions
-			if %raw(`typeof value === "function"`) {
+			if typeof(value) === #function {
 				let implementation: Component.t = value
 			    if isSlot(name) {
 						slots->Dict.set(name, implementation)
