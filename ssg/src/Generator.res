@@ -17,12 +17,12 @@ let clientScript = (
   components: dict<Component.t>,
   componentPaths: array<string>,
 ): string => {
-  if Array.length(dynamicComponents) === 0 { "" }
-  else {
-    let registryEntries =
-      dynamicComponents
-      ->Array.map(name => {
-        let key = Dict.keysToArray(components)->Array.find(k =>
+	open Array
+
+  if length(dynamicComponents) === 0 { "" } else {
+ 		let registryEntries = dynamicComponents
+      ->map(name => {
+        let key = Dict.keysToArray(components)->find(k =>
             String.toLowerCase(k) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
           )
         switch key {
@@ -30,7 +30,7 @@ let clientScript = (
         | Some(k) => `registry["${name}"] = ${k}`
         }
       })
-      ->Array.join("\n")
+      ->join("\n")
 
     `<script>
 ${vanJsSource}
@@ -50,7 +50,7 @@ document.querySelectorAll('[data-component]').forEach(el => {
 }
 
 let generate = async (pagePath: string, srcRoot: string, ~isServing: bool): string => {
-  let files = Walker.walk(pagePath, srcRoot)
+	let files = Walker.walk(pagePath, srcRoot)
   let {slots, components} = await Components.load(files.components)
 
   let raw = readFileSync(pagePath, "utf8")

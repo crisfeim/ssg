@@ -5,8 +5,8 @@
 @val external globalThis: {..} = "globalThis"
 
 type result = {
-    slots: dict<Component.t>,
-    components: dict<Component.t>,
+  slots: dict<Component.t>,
+  components: dict<Component.t>,
 }
 
 let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
@@ -18,7 +18,7 @@ let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"
  * A cache-bustinag query string is appended so changes are picked up in dev.
  */
 
- @val external import: string => promise<dict<'a>> = "import"
+@val external import: string => promise<dict<'a>> = "import"
 
 let load = async (componentPaths: array<string>): result => {
   globalThis["van"] = miniVan
@@ -27,26 +27,26 @@ let load = async (componentPaths: array<string>): result => {
   let components = dict{}
 
   for i in 0 to Array.length(componentPaths) - 1 {
-    let path = Array.getUnsafe(componentPaths, i)
-    let url = `${path}?t=${Date.now()->Float.toString}`
+  	let path = Array.getUnsafe(componentPaths, i)
+   	let url = `${path}?t=${Date.now()->Float.toString}`
 
     // Dynamic import — returns a JS module object
-    let exports = (await import(url))->Dict.toArray
+  	let exports = (await import(url))->Dict.toArray
 
-    exports->Array.forEach(((name, value)) => {
-      // Only register exported functions
-      if %raw(`typeof value === "function"`) {
-        let implementation: Component.t = value
-        if isSlot(name) {
-          slots->Dict.set(name, implementation)
-        } else {
-          components->Dict.set(name, implementation)
-        }
-      }
-    })
-  }
+	  exports->Array.forEach(((name, value)) => {
+			// Only register exported functions
+			if %raw(`typeof value === "function"`) {
+				let implementation: Component.t = value
+			    if isSlot(name) {
+						slots->Dict.set(name, implementation)
+					} else {
+	     			components->Dict.set(name, implementation)
+			    }
+			}
+		})
+ }
 
-  {slots, components}
+ {slots, components}
 }
 
 /**
@@ -54,10 +54,10 @@ let load = async (componentPaths: array<string>): result => {
  * `component().render()` (mini-van-plate server API).
  */
 let renderSlots = (slots: dict<Component.t>): dict<string> => {
-    let rendered = dict{}
-    slots->Dict.toArray->Array.forEach(((name, comp)) => {
-        let html = comp(dict{})->Component.render
-        rendered->Dict.set(name, html)
-    })
-    rendered
+  let rendered = dict{}
+  slots->Dict.toArray->Array.forEach(((name, comp)) => {
+    let html = comp(dict{})->Component.render
+    rendered->Dict.set(name, html)
+  })
+  rendered
 }
