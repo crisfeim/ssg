@@ -60,9 +60,7 @@ let walk = (pagePath: string, srcRoot: string): result => {
 
 	dirs->forEach(dir => {
 		let files = try {
-			readdirSync(dir)
-			->map(f => join2(dir, f))
-			->Belt.SortArray.stableSortBy((a, b) => Pervasives.compare(a, b))
+			readdirSync(dir)->map(f => join2(dir, f))
 		} catch { | _ => [] }
 
 		files->forEach(filePath => {
