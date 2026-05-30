@@ -21,7 +21,7 @@ let directoryAncestorsFrom = (page: string, root: string): array<string> => {
  	open String
 
   switch root == dirname(page) {
-  | true => [] // No ancestors
+  | true => [root]
   | false =>
     relative(root, dirname(page))
      	->split("/")

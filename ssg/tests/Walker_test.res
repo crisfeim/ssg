@@ -59,3 +59,13 @@ test("walker retrieves only high level scope files for a non-nested page", () =>
     join(tmp, "src/blog/Lib.van.js"),
   ])
 })
+
+
+test("walker retrieves root scope files for a page at root level", () => {
+  let src = join(tmp, "src")
+  let pagePath = join(tmp, "src/index.md")
+  let result = Walker.walk(pagePath, src)
+  expect(result.css)->toEqual([join(tmp, "src/global.css")])
+  expect(result.js)->toEqual([join(tmp, "src/global.js")])
+  expect(result.components)->toEqual([join(tmp, "src/Layout.van.js")])
+})
