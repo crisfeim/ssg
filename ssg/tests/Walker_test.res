@@ -7,20 +7,19 @@ let createEmptyFileAtTmp = path => writeFileSync(join(tmp, path), "")
 
 beforeAll(() => {
   mkdirSync(join(tmp, "src/blog/some-article"), {"recursive": true})
-
-  createEmptyFileAtTmp("src/index.md")
-  createEmptyFileAtTmp("src/global.css")
-  createEmptyFileAtTmp("src/global.js")
-  createEmptyFileAtTmp("src/Layout.van.js")
-
-  createEmptyFileAtTmp("src/blog/style.css")
-  createEmptyFileAtTmp("src/blog/greeting.js")
-  createEmptyFileAtTmp("src/blog/Lib.van.js")
-  createEmptyFileAtTmp("src/blog/index.md")
-
-  createEmptyFileAtTmp("src/blog/some-article/style.css")
-  createEmptyFileAtTmp("src/blog/some-article/Counter.van.js")
-  createEmptyFileAtTmp("src/blog/some-article/index.md")
+  [
+    "src/index.md",
+    "src/global.css",
+    "src/global.js",
+    "src/Layout.van.js",
+    "src/blog/style.css",
+    "src/blog/greeting.js",
+    "src/blog/Lib.van.js",
+    "src/blog/index.md",
+    "src/blog/some-article/style.css",
+    "src/blog/some-article/Counter.van.js",
+    "src/blog/some-article/index.md",
+  ]->Array.forEach(createEmptyFileAtTmp)
 })
 
 afterAll(() => rmSync(tmp, {"recursive": true, "force": true}))
