@@ -26,8 +26,8 @@ let load = async (componentPaths: array<string>): result => {
   let slots = dict{}
   let components = dict{}
 
-  for i in 0 to Array.length(componentPaths) - 1 {
-  	let path = Array.getUnsafe(componentPaths, i)
+  for i in 0 to componentPaths->Array.length - 1 {
+  	let path = componentPaths->Array.getUnsafe(i)
    	let url = `${path}?t=${Date.now()->Float.toString}`
 
   	let exports = (await import(url))->Dict.toArray
