@@ -8,6 +8,7 @@ let createEmptyFileAtTmp = path => writeFileSync(join(tmp, path), "")
 beforeAll(() => {
   mkdirSync(join(tmp, "src/blog/some-article"), {"recursive": true})
 
+  createEmptyFileAtTmp("src/index.md")
   createEmptyFileAtTmp("src/global.css")
   createEmptyFileAtTmp("src/global.js")
   createEmptyFileAtTmp("src/Layout.van.js")

@@ -1,4 +1,7 @@
-// Traverses the directory tree from srcRoot up to the page's directory,
+open Fs
+open Path
+
+// Part of the system that traverses the directory tree from root up to the page's directory,
 // collecting .css, .js, and .van.js files in scope order.
 
 type result = {
@@ -7,78 +10,75 @@ type result = {
 	components: array<string>,
 }
 
-// ─── Node / Bun externals ────────────────────────────────────────────────────
-
-@module("fs") external readdirSync: string => array<string> = "readdirSync"
-
-type statResult
-@module("fs") external statSync: string => statResult = "statSync"
-@send external isFile: statResult => bool = "isFile"
-
-@module("path") external join2: (string, string) => string = "join"
-@module("path") external join3: (string, string, string) => string = "join"
-@module("path") external dirname: string => string = "dirname"
-@module("path") external relative: (string, string) => string = "relative"
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-let isComponent = (filePath: string) => String.endsWith(filePath, ".van.js")
-let isJs = (filePath: string) => String.endsWith(filePath, ".js") && !isComponent(filePath)
-let isCss = (filePath: string) => String.endsWith(filePath, ".css")
-
 /**
- * Returns all ancestor directories from srcRoot down to pageDir (inclusive).
+ * Returns all ancestor directories from src down to child path (inclusive).
  *
- * Example for srcRoot="/proj/src" and pagePath="/proj/src/blog/post/index.md":
- *	 ["/proj/src", "/proj/src/blog", "/proj/src/blog/post"]
+ * input : root="/proj/src", path="/proj/src/blog/post/index.md"
+ * output: ["/proj/src", "/proj/src/blog", "/proj/src/blog/post"]
  */
-let directoryList = (srcRoot: string, pagePath: string): array<string> => {
-	let pageDir = dirname(pagePath)
-	let rel = relative(srcRoot, pageDir)
-	let parts = rel === "" ? [] : String.split(rel, "/")
+let directoryAncestorsFrom = (page: string, root: string): array<string> => {
+	open Array
+ 	open String
 
-	let dirs = [srcRoot]
-	let _ = parts->Array.reduceWithIndex(srcRoot, (acc, part, _i) => {
-		let next = join2(acc, part)
-		let _ = Array.push(dirs, next)
-		next
-	})
-	dirs
+  switch root == dirname(page) {
+  | true => [] // No ancestors
+  | false =>
+    relative(root, dirname(page))
+     	->split("/")
+      ->reduce([root], (acc, part) => {
+      		let last = acc->at(-1)->Option.getUnsafe
+      		let next = join2(last, part)
+        	acc->push(next)
+         	acc
+      })
+  }
+ }
+
+// ─── Helpers ────────────────────────────────────────────────────
+
+let filePaths = (dir) => try { readdirSync(dir)->Array.map(f => join2(dir, f)) } catch { | _ => [] }
+
+type fileKind =
+| Component
+| Js
+| Css
+| Unhandled
+
+let kind = filePath => {
+	open String
+	let stat = try Some(filePath->statSync) catch { | _ => None }
+	switch stat {
+	| None => Unhandled
+	| Some(s) =>
+		if isFile(s) {
+			if filePath->endsWith(".van.js") { Component } else
+			if filePath->endsWith(".js")     { Js        } else
+			if filePath->endsWith(".css")    { Css       } else { Unhandled }
+		}
+		else { Unhandled }
+	}
 }
 
 /**
  * Given the absolute path of a page and the source root, returns all files
  * (css, js, components) in scope, ordered from most general to most specific.
  */
-let walk = (pagePath: string, srcRoot: string): result => {
+let walk = (path: string, root: string): result => {
 	open Array
-	let dirs = directoryList(srcRoot, pagePath)
 
 	let css = []
 	let js = []
 	let components = []
 
-	dirs->forEach(dir => {
-		let files = try {
-			readdirSync(dir)->map(f => join2(dir, f))
-		} catch { | _ => [] }
-
-		files->forEach(filePath => {
-			let stat = try Some(statSync(filePath)) catch { | _ => None }
-			switch stat {
-			| None => ()
-			| Some(s) =>
-				if isFile(s) {
-					if isComponent(filePath) {
-						components->push(filePath)
-					} else if isJs(filePath) {
-						js->push(filePath)
-					} else if isCss(filePath) {
-						css->push(filePath)
-					}
+	path->directoryAncestorsFrom(root)
+			->flatMap(filePaths)
+			->forEach(fp => {
+				switch fp->kind {
+					| Component => components->push(fp)
+					| Js        => js->push(fp)
+					| Css       => css->push(fp)
+					| Unhandled => ()
 				}
-			}
-		})
 	})
 
 	{css, js, components}
