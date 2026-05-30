@@ -21,18 +21,19 @@ let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"
 @val external import: string => promise<dict<'a>> = "import"
 
 let load = async (componentPaths: array<string>): result => {
+	open Array
   globalThis["van"] = miniVan
 
   let slots = dict{}
   let components = dict{}
 
-  for i in 0 to componentPaths->Array.length - 1 {
-  	let path = componentPaths->Array.getUnsafe(i)
+  for i in 0 to componentPaths->length - 1 {
+  	let path = componentPaths->getUnsafe(i)
    	let url = `${path}?t=${Date.now()->Float.toString}`
 
   	let exports = (await import(url))->Dict.toArray
 
-	  exports->Array.forEach(((name, value)) => {
+	  exports->forEach(((name, value)) => {
 			if typeof(value) === #function {
 				let implementation: Component.t = value
 			    if isSlot(name) {
