@@ -1,19 +1,15 @@
-// Loads .van.js component files and classifies them as either
-// layout slots (Header, Footer, Pagehead, Pagefoot) or page components.
-open Foundation
-
 type result = {
   slots: array<Component.t>,
   components: array<Component.t>,
 }
 
 // Helpers
-let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
+let isSlot    = name => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
 let isDynamic = comp => comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 
-let componentsInModule = async (path): array<Component.t> => {
-	let fingerPrinted = `${path}?t=${Date.now()->Float.toString}`
-	let exports = await Bun.import(fingerPrinted)
+let loadComponents = async (path): array<Component.t> => {
+	let timestamped = `${path}?t=${Date.now()->Float.toString}`
+	let exports = await Bun.import(timestamped)
 	exports
 		->Dict.toArray
 		->Array.map(((name,implementation)): Component.t => { name, implementation, isDynamic: isDynamic(implementation) })
@@ -27,12 +23,13 @@ let componentsInModule = async (path): array<Component.t> => {
  */
 let load = async (paths: array<string>): result => {
 	open Array
+	open Foundation
 
   let slots = []
   let components = []
 
   await paths->asyncForEach(async path => {
-	  forEach(await componentsInModule(path), component => {
+	  forEach(await path->loadComponents, component => {
 	    if isSlot(component.name) {
 				slots->push(component)
 			} else {

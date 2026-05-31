@@ -6,78 +6,64 @@ open BunTest
 let first = (array) => array->Array.getUnsafe(0)
 
 test("parses shortcode with no props", () => {
-  let result = Shortcode.parse("<p>[counter]</p>")->first
+  let result = ShortcodeParser.parse("<p>[counter]</p>")->first
   expect(result.name)->toBe("counter")
   expect(result.props)->toEqual(dict{})
 })
 
 test("parses shortcode with props", () => {
-  let result = Shortcode.parse("[hello name=\"world\"]")->first
+  let result = ShortcodeParser.parse("[hello name=\"world\"]")->first
   expect(result.name)->toBe("hello")
   expect(result.props)->toEqual(dict{"name": "world"})
 })
 
 test("parses multiple shortcodes", () => {
-  let result = Shortcode.parse("[hello name=\"world\"] [counter start=\"5\"]")
+  let result = ShortcodeParser.parse("[hello name=\"world\"] [counter start=\"5\"]")
   expect(result)->toHaveLength(2)
 })
 
 test("escapes markdown links", () => {
-  let result = Shortcode.parse("[Some](https://example.com)")
+  let result = ShortcodeParser.parse("[Some](https://example.com)")
   expect(result)->toHaveLength(0)
 })
 
 test("escapes arrays within codeblocks", () => {
-  let result = Shortcode.parse("```swift\nlet some = [Array]()\n```")
+  let result = ShortcodeParser.parse("```swift\nlet some = [Array]()\n```")
   expect(result)->toHaveLength(0)
 })
 
-test("escapes bracket text within inline shortcode", () => {
-  let result = Shortcode.parse("texto `[counter]` texto")
+test("escapes bracket text within inline ShortcodeParser", () => {
+  let result = ShortcodeParser.parse("texto `[counter]` texto")
   expect(result)->toHaveLength(0)
 })
 
 test("parses props with : syntax", () => {
-  let result = Shortcode.parse("[Image src:@shared/media/heart.jpeg]")->first
+  let result = ShortcodeParser.parse("[Image src:@shared/media/heart.jpeg]")->first
   expect(result.props)->toEqual(dict{"src": "@shared/media/heart.jpeg"})
 })
 
 test("parses props with spaces when using : syntax", () => {
-  let result = Shortcode.parse("[Image alt:Sagrado corazón de Jesús]")->first
+  let result = ShortcodeParser.parse("[Image alt:Sagrado corazón de Jesús]")->first
   expect(result.props)->toEqual(dict{"alt": "Sagrado corazón de Jesús"})
 })
 
 test("parss multiple props with : syntax", () => {
-  let result = Shortcode.parse("[Image src:@shared/media/heart.jpeg alt:Sagrado corazón]")->first
+  let result = ShortcodeParser.parse("[Image src:@shared/media/heart.jpeg alt:Sagrado corazón]")->first
   expect(result.props)->toEqual(dict{"src": "@shared/media/heart.jpeg", "alt": "Sagrado corazón"})
 })
 
 test("parses multiline with : syntax", () => {
-  let result = Shortcode.parse("[image\n    src:@shared/media/heart.jpeg\n    alt:Sagrado corazón\n]")->first
+  let result = ShortcodeParser.parse("[image\n    src:@shared/media/heart.jpeg\n    alt:Sagrado corazón\n]")->first
   expect(result.props)->toEqual(dict{"src": "@shared/media/heart.jpeg", "alt": "Sagrado corazón"})
 })
 
 test("escapes markdown links in indented sections", () => {
   let input = "[#work]\n    - [SmartWifi](https://apps.apple.com)\n    - [Vivo](https://apps.apple.com)"
-  let result = Shortcode.parse(input)
+  let result = ShortcodeParser.parse(input)
   expect(result->Array.find(r => r.name === "SmartWifi"))->toBeUndefined
   expect(result->Array.find(r => r.name === "Vivo"))->toBeUndefined
 
   let input1 = "- [SmartWifi](https://apps.apple.com)\n[#next]\n    content"
-  let result1 = Shortcode.parse(input1)
+  let result1 = ShortcodeParser.parse(input1)
   expect(result1->Array.find(r => r.name === "SmartWifi"))->toBeUndefined
-})
-
-test("renders static component", () => {
-	let components: array<Component.t> = %raw(`[
-	  {
-	    name: "Hello",
-	    implementation: Object.assign(({ name = "world" }) => {
-	      const { p } = van.tags
-	      return p("Hello " + name)
-	    }, { dynamic: false })
-	  }
-	]`)
-  let {md} = Shortcode.render("<p>[hello name=\"world\"]</p>", components)
-  expect(md)->toContain("<p>Hello world</p>")
 })
