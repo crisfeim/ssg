@@ -123,19 +123,20 @@ let getComponent = (name: string, components: array<Component.t>): option<Compon
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 let render = (md: string, components: array<Component.t>): result => {
+	open Array
 	let shortcodes = parse(md)
 	let dynamicComponents = []
 	let md = ref(md)
 
-	shortcodes->Array.forEach(({raw, name, props}) => {
+	shortcodes->forEach(({raw, name, props}) => {
 		switch getComponent(name, components) {
 		| None => Console.warn(`Component not found: ${name}`)
 		| Some(comp) =>
 			let isDynamic = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 			if isDynamic {
 				md := String.replace(md.contents, raw, componentPlaceholder(name, props))
-				if !Array.includes(dynamicComponents, name) {
-					Array.push(dynamicComponents, name)
+				if !(dynamicComponents->includes(name)) {
+					dynamicComponents->push(name)
 				}
 			} else {
 				let rendered: string = MiniVan.render(comp, props)
