@@ -2,14 +2,14 @@ open Regex
 
 @module("mini-van-plate/van-plate") external miniVan: 'a = "default"
 @val external globalThis: {..} = "globalThis"
+@send external render: ({..}) => string = "render"
 
 type result = {
 	md: string,
 	dynamicComponents: array<string>,
 }
 
-// ─── Bindings ───────────────────────────────────────────────────────────
-@send external render: ({..}) => string = "render"
+// ─── Helpers ───────────────────────────────────────────────────────────
 let callComponent = (comp: Component.t, props: dict<string>): string => (comp.implementation->Obj.magic)(props)->render
 
 // ─── Normalization ───────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ let render = (md: string, components: array<Component.t>): result => {
 
 	let shortcodes = parse(md)
 	let dynamicComponents = []
-	let currentMd = ref(md)
+	let md = ref(md)
 
 	shortcodes->Array.forEach(({raw, name, props}) => {
 		switch getComponent(name, components) {
@@ -141,16 +141,16 @@ let render = (md: string, components: array<Component.t>): result => {
 		| Some(comp) =>
 			let isDynamic: bool = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 			if isDynamic {
-				currentMd := String.replace(currentMd.contents, raw, makeDataComponent(name, props))
+				md := String.replace(md.contents, raw, makeDataComponent(name, props))
 				if !(Array.includes(dynamicComponents, name)) {
 					Array.push(dynamicComponents, name)
 				}
 			} else {
 				let rendered: string = callComponent(comp, props)
-				currentMd := String.replace(currentMd.contents, raw, rendered)
+				md := String.replace(md.contents, raw, rendered)
 			}
 		}
 	})
 
-	{md: currentMd.contents, dynamicComponents}
+	{md: md.contents, dynamicComponents}
 }
