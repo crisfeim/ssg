@@ -21,12 +21,12 @@ let load = async (paths: array<string>): result => {
   let components = []
 
   await paths->asyncForEach(async path => {
-	  forEach(await Component.getAll(path), component => {
-			    if isSlot(component.name) {
-						slots->push(component)
-					} else {
-	     			components->push(component)
-			    }
+	  forEach(await Component.getInModule(path), component => {
+	    if isSlot(component.name) {
+				slots->push(component)
+			} else {
+   			components->push(component)
+	    }
 		})
  })
 

@@ -1,29 +1,24 @@
 open BunTest
-
-@module("fs") external mkdirSync: (string, {..}) => unit = "mkdirSync"
-@module("fs") external writeFileSync: (string, string) => unit = "writeFileSync"
-@module("fs") external rmSync: (string, {..}) => unit = "rmSync"
-@module("path") external join: (string, string) => string = "join"
-@val external importMetaDir: string = "import.meta.dir"
+open FileSystem
 
 let tmp = join(importMetaDir, "tmp-components-test")
 
 beforeAll(() => {
   mkdirSync(tmp, {"recursive": true})
   writeFileSync(join(tmp, "Lib.van.js"), `
-	import miniVan from "mini-van-plate/van-plate"
-	const { p, h1 } = miniVan.tags
-	export const Header = () => h1("My Blog")
-	export const Hello = ({ name = "world" }) => p("Hello " + name)
-	Hello.dynamic = false
+		import miniVan from "mini-van-plate/van-plate"
+		const { p, h1 } = miniVan.tags
+		export const Header = () => h1("My Blog")
+		export const Hello = ({ name = "world" }) => p("Hello " + name)
+		Hello.dynamic = false
   `)
   writeFileSync(join(tmp, "Counter.van.js"), `
-	export const Counter = ({ start = "0" }) => {
-	  const count = van.state(Number(start))
-	  const { span, button } = van.tags
-	  return span(count, button({ onclick: () => count.val++ }, "+"))
-	}
-	Counter.dynamic = true
+		export const Counter = ({ start = "0" }) => {
+		  const count = van.state(Number(start))
+		  const { span, button } = van.tags
+		  return span(count, button({ onclick: () => count.val++ }, "+"))
+		}
+		Counter.dynamic = true
   `)
 })
 

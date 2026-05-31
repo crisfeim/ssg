@@ -1,9 +1,7 @@
-// opaque — these are JS functions
 type vanNode
 @send external render: vanNode => string = "render"
 type props = dict<string>
 
-// Get component
 type t = {
 	name: string,
 	implementation: props => vanNode
@@ -11,11 +9,11 @@ type t = {
 
 @val external import: string => promise<dict<'a>> = "import"
 
-let getAll = async path => {
-	let fingerPrinted = path => `${path}?t=${Date.now()->Float.toString}`
-	let exports = await import(path->fingerPrinted)
+let getInModule = async path => {
+	let fingerPrinted = `${path}?t=${Date.now()->Float.toString}`
+	let exports = await import(fingerPrinted)
 	exports
 		->Dict.toArray
-		->Array.map(((name,value)) => { { name, implementation: value }})
-		->Array.filter(element => { typeof(element.implementation) === #function })
+		->Array.map(((name,implementation)) => { name, implementation })
+		->Array.filter(element => typeof(element.implementation) === #function )
 }
