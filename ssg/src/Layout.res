@@ -3,18 +3,12 @@
 
 type options = {
 	content: string,
-	slots: Dict.t<string>,
+	slots: Slot.t,
 	css: array<string>,
 	js: array<string>,
 	clientScript: string,
 	isServing: bool
 }
-
-let make = (slots: Dict.t<string>, ~tag: string, ~slot: string): string =>
-	switch Dict.get(slots, slot) {
-	| None => ""
-	| Some(inner) => `<${tag}>${inner}</${tag}>`
-	}
 
 let hmr: string = `
 (() => {
@@ -155,18 +149,14 @@ let hmr: string = `
 let hmrScript = `<script id="__hmr__">${hmr}</script>`
 
 let render = ({content, slots, css, js, clientScript, isServing}: options): string => {
+	open Array
 	let styles = css
-		->Array.map(path => `<link rel="stylesheet" href="/${path}">`)
-		->Array.join("\n")
+		->map(path => `<link rel="stylesheet" href="/${path}">`)
+		->join("\n")
 
 	let scripts = js
-		->Array.map(path => `<script src="/${path}"></script>`)
-		->Array.join("\n")
-
-	let header	 = slots->make(~tag="header", ~slot="Header")
-	let pagehead = slots->make(~tag="div"	 , ~slot="Pagehead")
-	let pagefoot = slots->make(~tag="footer", ~slot="Pagefoot")
-	let footer	 = slots->make(~tag="footer", ~slot="Footer")
+		->map(path => `<script src="/${path}"></script>`)
+		->join("\n")
 
 	let hmrScript = isServing ? hmrScript : ""
 
@@ -178,15 +168,15 @@ let render = ({content, slots, css, js, clientScript, isServing}: options): stri
 	${styles}
 </head>
 <body>
-	${header}
+	${slots.header->Slot.innerHTML}
 	<main>
 		<article>
-			${pagehead}
+			${slots.pagehead->Slot.innerHTML}
 			${content}
-			${pagefoot}
+			${slots.pagefoot->Slot.innerHTML}
 		</article>
 	</main>
-	${footer}
+	${slots.footer->Slot.innerHTML}
 	${scripts}
 	${clientScript}
 	${hmrScript}

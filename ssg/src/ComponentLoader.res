@@ -7,7 +7,17 @@ type result = {
   components: array<Component.t>,
 }
 
+// Helpers
 let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
+
+let componentsInModule = async (path): array<Component.t> => {
+	let fingerPrinted = `${path}?t=${Date.now()->Float.toString}`
+	let exports = await Bun.import(fingerPrinted)
+	exports
+		->Dict.toArray
+		->Array.map(((name,implementation)): Component.t => { name, implementation })
+		->Array.filter(element => typeof(element.implementation) === #function )
+}
 
 /**
  * Imports all .van.js files in `componentPaths`, then splits the exported
@@ -21,7 +31,7 @@ let load = async (paths: array<string>): result => {
   let components = []
 
   await paths->asyncForEach(async path => {
-	  forEach(await Component.getInModule(path), component => {
+	  forEach(await componentsInModule(path), component => {
 	    if isSlot(component.name) {
 				slots->push(component)
 			} else {
