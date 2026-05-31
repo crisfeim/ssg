@@ -4,5 +4,6 @@ type props = dict<string>
 
 type t = {
 	name: string,
-	implementation: props => vanNode
+	implementation: props => vanNode,
+	isDynamic: bool
 }

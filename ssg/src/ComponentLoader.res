@@ -9,13 +9,14 @@ type result = {
 
 // Helpers
 let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
+let isDynamic = comp => comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 
 let componentsInModule = async (path): array<Component.t> => {
 	let fingerPrinted = `${path}?t=${Date.now()->Float.toString}`
 	let exports = await Bun.import(fingerPrinted)
 	exports
 		->Dict.toArray
-		->Array.map(((name,implementation)): Component.t => { name, implementation })
+		->Array.map(((name,implementation)): Component.t => { name, implementation, isDynamic: isDynamic(implementation) })
 		->Array.filter(element => typeof(element.implementation) === #function )
 }
 
