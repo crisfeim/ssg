@@ -1,15 +1,6 @@
 open Fs
 open Path
 
-// Part of the system that traverses the directory tree from root up to the page's directory,
-// collecting .css, .js, and .van.js files in scope order.
-
-type result = {
-	css: array<string>,
-	js: array<string>,
-	components: array<string>,
-}
-
 /**
  * Returns all ancestor directories from src down to child path (inclusive).
  *
@@ -34,7 +25,6 @@ let directoryAncestorsFrom = (page: string, root: string): array<string> => {
  }
 
 // ─── Helpers ────────────────────────────────────────────────────
-
 let filePaths = (dir) => try { readdirSync(dir)->Array.map(f => join2(dir, f)) } catch { | _ => [] }
 
 type fileKind =
@@ -62,7 +52,7 @@ let kind = filePath => {
  * Given the absolute path of a page and the source root, returns all files
  * (css, js, components) in scope, ordered from most general to most specific.
  */
-let walk = (path: string, root: string): result => {
+let walk = (path: string, root: string): PageAsset.t => {
 	open Array
 
 	let css = []
