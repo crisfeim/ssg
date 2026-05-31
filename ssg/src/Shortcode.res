@@ -7,7 +7,7 @@ type result = {
 
 let normalizeMultiline = (text: string): string => {
 	let re = Regex.make("\\[([A-Za-z][A-Za-z0-9-]*)\\n([\\s\\S]*?)\\]", ~flags="g")
-	text->Regex.replace(re, (_match, name, body) => {
+	text->Regex.replace(re, (_, name, body) => {
 		let props =
 			body
 			->String.split("\n")
