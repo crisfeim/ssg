@@ -18,8 +18,6 @@ let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"
  * A cache-bustinag query string is appended so changes are picked up in dev.
  */
 
-@val external import: string => promise<dict<'a>> = "import"
-
 let asyncForEach = async (array, closure) => {
   for i in 0 to array->Array.length - 1 {
   	switch array->Array.get(i) {
