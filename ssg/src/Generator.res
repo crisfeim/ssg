@@ -14,7 +14,7 @@ let clientSrc = (componentPaths: array<string>): string => componentPaths
 
 let clientScript = (
   dynamicComponents: array<string>,
-  components: dict<Component.t>,
+  components: array<Component.t>,
   componentPaths: array<string>,
 ): string => {
 	open Array
@@ -22,12 +22,12 @@ let clientScript = (
   if length(dynamicComponents) === 0 { "" } else {
  		let registryEntries = dynamicComponents
       ->map(name => {
-        let key = Dict.keysToArray(components)->find(k =>
-            String.toLowerCase(k) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
+        let match = components->find(component =>
+            String.toLowerCase(component.name) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
           )
-        switch key {
+        switch match {
         | None => ""
-        | Some(k) => `registry["${name}"] = ${k}`
+        | Some(component) => `registry["${name}"] = ${component.implementation->Obj.magic}`
         }
       })
       ->join("\n")
@@ -51,12 +51,12 @@ document.querySelectorAll('[data-component]').forEach(el => {
 
 let generate = async (pagePath: string, srcRoot: string, ~isServing: bool): string => {
 	let files = Walker.walk(pagePath, srcRoot)
-  let {slots, components} = await Components.load(files.components)
+  let {slots, components} = await ComponentLoader.load(files.components)
 
   let raw = readFileSync(pagePath, "utf8")
   let {md, dynamicComponents} = Shortcodes.render(raw, components)
   let html = Markdown.parse(md)
-  let slots = Components.renderSlots(slots)
+  let slots = SlotRenderer.render(slots)
 
   let clientScript = clientScript(dynamicComponents, components, files.components)
 

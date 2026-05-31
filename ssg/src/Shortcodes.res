@@ -10,8 +10,7 @@ type result = {
 
 // ─── Bindings ───────────────────────────────────────────────────────────
 @send external render: ({..}) => string = "render"
-let callComponent = (comp: Component.t, props: dict<string>): string =>
-	(comp->Obj.magic)(props)->render
+let callComponent = (comp: Component.t, props: dict<string>): string => (comp.implementation->Obj.magic)(props)->render
 
 // ─── Normalization ───────────────────────────────────────────────────────────
 
@@ -122,16 +121,14 @@ let makeDataComponent = (name: string, props: dict<string>): string => {
 	`<div data-component="${name}" ${dataAttrs}></div>`
 }
 
-let getComponent = (name: string, components: dict<Component.t>): option<Component.t> => {
+let getComponent = (name: string, components: array<Component.t>): option<Component.t> => {
 	let needle = name->String.replaceRegExp(makeRegex("-", "g"), "")->String.toLowerCase
-	Dict.keysToArray(components)
-	->Array.find(k => String.toLowerCase(k) === needle)
-	->Option.map(k => Dict.getUnsafe(components, k))
+	components->Array.find(c => String.toLowerCase(c.name) === needle)
 }
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
-let render = (md: string, components: dict<Component.t>): result => {
+let render = (md: string, components: array<Component.t>): result => {
 	globalThis["van"] = miniVan
 
 	let shortcodes = parse(md)

@@ -69,16 +69,15 @@ test("escapes markdown links in indented sections", () => {
 })
 
 test("renders static component", () => {
-  let components: dict<Component.t> = %raw(`{
-    Hello: Object.assign(({ name = "world" }) => {
-      const { p } = van.tags
-      return p("Hello " + name)
-    }, { dynamic: false }),
-    Counter: Object.assign(({ start = "0" }) => {
-      const { span } = van.tags
-      return span(start)
-    }, { dynamic: true })
-  }`)
+	let components: array<Component.t> = %raw(`[
+	  {
+	    name: "Hello",
+	    implementation: Object.assign(({ name = "world" }) => {
+	      const { p } = van.tags
+	      return p("Hello " + name)
+	    }, { dynamic: false })
+	  }
+	]`)
   let {md} = Shortcodes.render("<p>[hello name=\"world\"]</p>", components)
   expect(md)->toContain("<p>Hello world</p>")
 })

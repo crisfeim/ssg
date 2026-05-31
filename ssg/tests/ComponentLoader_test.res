@@ -1,0 +1,44 @@
+open BunTest
+open FileSystem
+
+let tmp = join(importMetaDir, "tmp-components-test")
+
+beforeAll(() => {
+  mkdirSync(tmp, {"recursive": true})
+  writeFileSync(join(tmp, "Lib.van.js"), `
+		import miniVan from "mini-van-plate/van-plate"
+		const { p, h1 } = miniVan.tags
+		export const Header = () => h1("My Blog")
+		export const Hello = ({ name = "world" }) => p("Hello " + name)
+		Hello.dynamic = false
+  `)
+  writeFileSync(join(tmp, "Counter.van.js"), `
+		export const Counter = ({ start = "0" }) => {
+		  const count = van.state(Number(start))
+		  const { span, button } = van.tags
+		  return span(count, button({ onclick: () => count.val++ }, "+"))
+		}
+		Counter.dynamic = true
+  `)
+})
+
+afterAll(() => rmSync(tmp, {"recursive": true, "force": true}))
+
+testAsync("detectects reserved slots correctly", async () => {
+  let {slots, components} = await ComponentLoader.load([join(tmp, "Lib.van.js")])
+  expect(slots->Array.map(c => c.name))->toContain("Header")
+  expect(components->Array.map(c => c.name))->toContain("Hello")
+  expect(components->Array.map(c => c.name))->not_->toContain("Header")
+})
+
+testAsync("dynamic components are parsed as components and not slots", async () => {
+	let {slots, components} = await ComponentLoader.load([join(tmp, "Counter.van.js")])
+	expect(components->Array.map(c => c.name))->toContain("Counter")
+	expect(slots->Array.map(c => c.name))->not_->toContain("Counter")
+})
+
+testAsync("renderSlots returns correct HTML string", async () => {
+	let {slots, _} = await ComponentLoader.load([join(tmp, "Lib.van.js")])
+	let rendered = SlotRenderer.render(slots)
+	expect(Dict.getUnsafe(rendered, "Header"))->toBe("<h1>My Blog</h1>")
+})
