@@ -107,7 +107,7 @@ let parse = (text: string): array<shortcode> => {
 /**
 * Creates a placeholder that will be used for later hydration of dynamic components
 */
-let componentPlaceholder = (name: string, props: dict<string>): string => {
+let hydrationPlaceholder = (name: string, props: dict<string>): string => {
 	let dataAttrs =
 		Dict.toArray(props)
 		->Array.map(((k, v)) => `data-${k}="${v}"`)
@@ -133,7 +133,7 @@ let render = (md: string, components: array<Component.t>): result => {
 		| None => Console.warn(`Component not found: ${name}`)
 		| Some(comp) =>
 			if comp.isDynamic {
-				md := md.contents->String.replace(raw, componentPlaceholder(name, props))
+				md := md.contents->String.replace(raw, hydrationPlaceholder(name, props))
 				if !(dynamicComponents->includes(name)) {
 					dynamicComponents->push(name)
 				}
