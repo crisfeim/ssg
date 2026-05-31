@@ -149,13 +149,14 @@ let hmr: string = `
 let hmrScript = `<script id="__hmr__">${hmr}</script>`
 
 let render = ({content, slots, css, js, clientScript, isServing}: options): string => {
+	open Array
 	let styles = css
-		->Array.map(path => `<link rel="stylesheet" href="/${path}">`)
-		->Array.join("\n")
+		->map(path => `<link rel="stylesheet" href="/${path}">`)
+		->join("\n")
 
 	let scripts = js
-		->Array.map(path => `<script src="/${path}"></script>`)
-		->Array.join("\n")
+		->map(path => `<script src="/${path}"></script>`)
+		->join("\n")
 
 	let hmrScript = isServing ? hmrScript : ""
 
