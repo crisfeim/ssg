@@ -8,7 +8,7 @@ type result = {
 // ─── Normalization ───────────────────────────────────────────────────────────
 
 let normalizeMultiline = (text: string): string => {
-	let re = RegExp.fromStringWithFlags("\\[([A-Za-z][A-Za-z0-9-]*)\\n([\\s\\S]*?)\\]", ~flags="g")
+	let re = Regex.make("\\[([A-Za-z][A-Za-z0-9-]*)\\n([\\s\\S]*?)\\]", ~flags="g")
 	text->replace(re, (_match, name, body) => {
 		let props =
 			body
@@ -21,8 +21,8 @@ let normalizeMultiline = (text: string): string => {
 }
 
 let stripCode = (text: string): string => {
-	let fences = RegExp.fromStringWithFlags("```[\\s\\S]*?```", ~flags="g")
-	let inline = RegExp.fromStringWithFlags("`[^`]*`", ~flags="g")
+	let fences = Regex.make("```[\\s\\S]*?```", ~flags="g")
+	let inline = Regex.make("`[^`]*`", ~flags="g")
 	text
 	->String.replaceRegExp(fences, "")
 	->String.replaceRegExp(inline, "")
@@ -32,7 +32,7 @@ let stripCode = (text: string): string => {
 
 let parseQuotedProps = (propsStr: string): dict<string> => {
 	let d = Dict.make()
-	let re = RegExp.fromStringWithFlags("([a-z][a-z0-9-]*)=\"([^\"]*)\"", ~flags="gi")
+	let re = Regex.make("([a-z][a-z0-9-]*)=\"([^\"]*)\"", ~flags="gi")
 	let continue = ref(true)
 	while continue.contents {
 		switch exec(re, propsStr)->Nullable.toOption {
@@ -50,7 +50,7 @@ let parseQuotedProps = (propsStr: string): dict<string> => {
 
 let parseColonProps = (propsStr: string): dict<string> => {
 	let d = Dict.make()
-	let re = RegExp.fromStringWithFlags("([a-z][a-z0-9-]*):([^]*?)(?=\\s+[a-z][a-z0-9-]*:|$)", ~flags="gi")
+	let re = Regex.make("([a-z][a-z0-9-]*):([^]*?)(?=\\s+[a-z][a-z0-9-]*:|$)", ~flags="gi")
 	let continue = ref(true)
 	while continue.contents {
 		switch exec(re, propsStr)->Nullable.toOption {
@@ -78,7 +78,7 @@ let parse = (text: string): array<shortcode> => {
 	let normalized = normalizeMultiline(text)
 	let stripped = stripCode(normalized)
 	let results = []
-	let re = RegExp.fromStringWithFlags("\\[([A-Za-z][A-Za-z0-9-]*)([^\\]]*)\\](?!\\()", ~flags="g")
+	let re = Regex.make("\\[([A-Za-z][A-Za-z0-9-]*)([^\\]]*)\\](?!\\()", ~flags="g")
 	let continue = ref(true)
 	while continue.contents {
 		switch exec(re, stripped)->Nullable.toOption {
@@ -118,7 +118,7 @@ let componentPlaceholder = (name: string, props: dict<string>): string => {
 }
 
 let getComponent = (name: string, components: array<Component.t>): option<Component.t> => {
-	let needle = name->String.replaceRegExp(RegExp.fromStringWithFlags("-", ~flags="g"), "")->String.toLowerCase
+	let needle = name->String.replaceRegExp(Regex.make("-", ~flags="g"), "")->String.toLowerCase
 	components->Array.find(c => String.toLowerCase(c.name) === needle)
 }
 
