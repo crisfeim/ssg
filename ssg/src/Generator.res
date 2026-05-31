@@ -54,7 +54,7 @@ let generate = async (pagePath: string, srcRoot: string, ~isServing: bool): stri
   let {slots, components} = await ComponentLoader.load(files.components)
 
   let raw = readFileSync(pagePath, "utf8")
-  let {md, dynamicComponents} = Shortcodes.render(raw, components)
+  let {md, dynamicComponents} = Shortcode.render(raw, components)
   let html = Markdown.parse(md)
   let slots = Slot.make(slots)
 
