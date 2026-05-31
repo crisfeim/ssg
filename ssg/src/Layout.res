@@ -3,7 +3,7 @@
 
 type options = {
 	content: string,
-	slots: SlotRenderer.rendered,
+	slots: Slots.t,
 	css: array<string>,
 	js: array<string>,
 	clientScript: string,

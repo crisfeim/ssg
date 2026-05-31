@@ -7,14 +7,14 @@ test("renders article's content", () => {
 })
 
 test("header is placed before main", () => {
-  let header: SlotRenderer.rendered = { header: Header("<h1>My Blog</h1>") }
+  let header: Slots.t = { header: Header("<h1>My Blog</h1>") }
   let html = Layout.render({ content: "<p>Hello</p>", slots: header, css: [], js: [], clientScript: "", isServing: false })
   expect(html->String.indexOf("<header>"))->toBeLessThan(html->String.indexOf("<main>"))
   expect(html)->toContain("<header><h1>My Blog</h1></header>")
 })
 
 test("pagefoot is placed within the article after the content", () => {
-  let pagefoot: SlotRenderer.rendered = { pagefoot: Pagefoot("<p>\xc2\xa9 2025</p>") }
+  let pagefoot: Slots.t = { pagefoot: Pagefoot("<p>\xc2\xa9 2025</p>") }
   let html = Layout.render({ content: "<p>Hello</p>", slots: pagefoot, css: [], js: [], clientScript: "" , isServing: false  })
   expect(html->String.indexOf("<p>Hello</p>"))->toBeLessThan(html->String.indexOf("<footer>"))
   expect(html->String.indexOf("<footer>"))->toBeLessThan(html->String.indexOf("</article>"))
