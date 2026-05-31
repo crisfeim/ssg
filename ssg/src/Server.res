@@ -8,7 +8,7 @@ type request =
 let parse = req => {
 	let url = Bun.makeURL(req->Bun.url)
 	let pathname = url->Bun.pathname
-	let isAsset = pathname->Regex.match(Regex.makeRegex(`\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|avif)$`, ""))->Nullable.toOption->Option.isSome
+	let isAsset = pathname->String.match(Regex.make(`\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|avif)$`))->Option.isSome
 	if isAsset { Asset }
 	else { Index }
 }

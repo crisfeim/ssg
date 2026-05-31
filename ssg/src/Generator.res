@@ -5,11 +5,8 @@ let vanJsSource = `const van = (() => {let e,t,r,o,l,s,n=Object.getPrototypeOf,i
 })()
 `
 
-@send external replaceRegExpBy: (string, RegExp.t, string) => string = "replace"
-@new external makeRegex: (string, string) => RegExp.t = "RegExp"
-
 let clientSrc = (componentPaths: array<string>): string => componentPaths
-  ->Array.map(path => readFileSync(path, "utf8")->replaceRegExpBy(makeRegex("^export\\s+", "gm"), ""))
+  ->Array.map(path => readFileSync(path, "utf8")->String.replaceRegExp(Regex.make("^export\\s+", ~flags="gm"), ""))
   ->Array.join("\n")
 
 let clientScript = (
@@ -23,7 +20,7 @@ let clientScript = (
  		let registryEntries = dynamicComponents
       ->map(name => {
         let match = components->find(component =>
-            String.toLowerCase(component.name) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
+            String.toLowerCase(component.name) === String.toLowerCase(name->String.replaceRegExp(Regex.make("-", ~flags="g"), ""))
           )
         switch match {
         | None => ""
@@ -54,7 +51,7 @@ let generate = async (pagePath: string, srcRoot: string, ~isServing: bool): stri
   let {slots, components} = await ComponentLoader.load(files.components)
 
   let raw = readFileSync(pagePath, "utf8")
-  let {md, dynamicComponents} = Shortcodes.render(raw, components)
+  let {md, dynamicComponents} = ShortcodeRenderer.render(raw, components)
   let html = Markdown.parse(md)
   let slots = Slot.make(slots)
 
