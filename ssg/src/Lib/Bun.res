@@ -24,3 +24,5 @@ type bunFile
 @val external import_meta_dir: string = "import.meta.dir"
 
 external toResponse: bunFile => response = "%identity"
+
+@val external import: string => promise<dict<'a>> = "import"
