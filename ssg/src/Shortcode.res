@@ -136,7 +136,7 @@ let render = (md: string, components: array<Component.t>): result => {
 			let isDynamic: bool = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 			if isDynamic {
 				md := String.replace(md.contents, raw, componentPlaceholder(name, props))
-				if !(Array.includes(dynamicComponents, name)) {
+				if !Array.includes(dynamicComponents, name) {
 					Array.push(dynamicComponents, name)
 				}
 			} else {
