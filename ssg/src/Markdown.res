@@ -15,7 +15,6 @@ let () = markedLib["use"](markedFootnote())
 let markedRender = (text: string): string => markedLib["parse"](text)
 
 @send external regexTest: (RegExp.t, string) => bool = "test"
-@send external exec: (RegExp.t, string) => Nullable.t<RegExp.Result.t> = "exec"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -38,7 +37,7 @@ type rec node =
 	let id_regex	= Regex.make("#([a-z][a-z0-9-_]*)")
 	let class_regex = Regex.make("\\.([a-z][a-z0-9-_]*)", ~flags="g")
 
-	let id = switch exec(id_regex, selector)->Nullable.toOption {
+	let id = switch Regex.exec(id_regex, selector)->Nullable.toOption {
 	| None => None
 	| Some(m) =>
 	  let captures = RegExp.Result.matches(m)
@@ -48,7 +47,7 @@ type rec node =
 	let classes = []
 	let continue = ref(true)
 	while continue.contents {
-	  switch exec(class_regex, selector)->Nullable.toOption {
+	  switch Regex.exec(class_regex, selector)->Nullable.toOption {
 	  | None => continue := false
 	  | Some(m) =>
 		let captures = RegExp.Result.matches(m)
@@ -71,7 +70,7 @@ type rec node =
 
 /** Indentation level: each tab or pair of spaces counts as 1 unit. */
 let indentLevel = (line: string): int => {
-	let indent = switch exec(Regex.make("^(\\s*)"), line)->Nullable.toOption {
+	let indent = switch Regex.exec(Regex.make("^(\\s*)"), line)->Nullable.toOption {
 		| None => ""
 		| Some(m) =>
 		switch RegExp.Result.matches(m)[0] {

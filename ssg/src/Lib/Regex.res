@@ -1,4 +1,3 @@
-@send external replaceRegExpBy: (string, RegExp.t, string) => string = "replace"
 @send external match: (string, RegExp.t) => Nullable.t<array<string>> = "match"
 
 @send external exec: (RegExp.t, string) => Nullable.t<RegExp.Result.t> = "exec"
