@@ -1,16 +1,9 @@
 open Regex
 
-@module("mini-van-plate/van-plate") external miniVan: 'a = "default"
-@val external globalThis: {..} = "globalThis"
-@send external render: ({..}) => string = "render"
-
 type result = {
 	md: string,
 	dynamicComponents: array<string>,
 }
-
-// ─── Helpers ───────────────────────────────────────────────────────────
-let callComponent = (comp: Component.t, props: dict<string>): string => (comp.implementation->Obj.magic)(props)->render
 
 // ─── Normalization ───────────────────────────────────────────────────────────
 
@@ -129,8 +122,6 @@ let getComponent = (name: string, components: array<Component.t>): option<Compon
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 let render = (md: string, components: array<Component.t>): result => {
-	globalThis["van"] = miniVan
-
 	let shortcodes = parse(md)
 	let dynamicComponents = []
 	let md = ref(md)
@@ -146,7 +137,7 @@ let render = (md: string, components: array<Component.t>): result => {
 					Array.push(dynamicComponents, name)
 				}
 			} else {
-				let rendered: string = callComponent(comp, props)
+				let rendered: string = MiniVan.render(comp, props)
 				md := String.replace(md.contents, raw, rendered)
 			}
 		}
