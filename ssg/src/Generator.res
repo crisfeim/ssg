@@ -22,12 +22,12 @@ let clientScript = (
   if length(dynamicComponents) === 0 { "" } else {
  		let registryEntries = dynamicComponents
       ->map(name => {
-        let key = components->find(k =>
-            String.toLowerCase(k.name) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
+        let match = components->find(component =>
+            String.toLowerCase(component.name) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
           )
-        switch key {
+        switch match {
         | None => ""
-        | Some(k) => `registry["${name}"] = ${k.implementation->Obj.magic}`
+        | Some(component) => `registry["${name}"] = ${component.implementation->Obj.magic}`
         }
       })
       ->join("\n")
