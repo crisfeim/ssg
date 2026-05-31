@@ -168,15 +168,15 @@ let render = ({content, slots, css, js, clientScript, isServing}: options): stri
 	${styles}
 </head>
 <body>
-	${slots.header->Slot.innerHTML}
+	${slots.header->Slot.html}
 	<main>
 		<article>
-			${slots.pagehead->Slot.innerHTML}
+			${slots.pagehead->Slot.html}
 			${content}
-			${slots.pagefoot->Slot.innerHTML}
+			${slots.pagefoot->Slot.html}
 		</article>
 	</main>
-	${slots.footer->Slot.innerHTML}
+	${slots.footer->Slot.html}
 	${scripts}
 	${clientScript}
 	${hmrScript}

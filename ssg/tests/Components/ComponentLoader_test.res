@@ -40,5 +40,5 @@ testAsync("dynamic components are parsed as components and not slots", async () 
 testAsync("renderSlots returns correct HTML string", async () => {
 	let {slots, _} = await ComponentLoader.load([join(tmp, "Lib.van.js")])
 	let rendered = Slot.make(slots)
-	expect(rendered.header->Slot.innerHTML)->toBe("<header><h1>My Blog</h1></header>")
+	expect(rendered.header->Slot.html)->toBe("<header><h1>My Blog</h1></header>")
 })

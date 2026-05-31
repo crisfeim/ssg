@@ -11,16 +11,16 @@ type t = {
 	footer?: slot
 }
 
-let _innerHTML = slot => {
+let _html = slot => {
   switch slot {
   | Header(html)   => `<header>${html}</header>`
   | Pagehead(html) => `<header>${html}</header>`
   | Pagefoot(html) => `<footer>${html}</footer>`
   | Footer(html)   => `<footer>${html}</footer>`
-}
+  }
 }
 
-let innerHTML = slot => slot->Option.map(_innerHTML)->Option.getOr("")
+let html = slot => slot->Option.map(_html)->Option.getOr("")
 
 /**
  * Makes each slot component from an array of components by calling
