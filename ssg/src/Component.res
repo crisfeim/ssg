@@ -2,14 +2,11 @@
 type vanNode
 @send external render: vanNode => string = "render"
 type props = dict<string>
-type t = props => vanNode
-
-
 
 // Get component
-type result = {
+type t = {
 	name: string,
-	implementation: t
+	implementation: props => vanNode
 }
 
 @val external import: string => promise<dict<'a>> = "import"

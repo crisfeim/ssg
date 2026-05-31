@@ -5,8 +5,8 @@
 @val external globalThis: {..} = "globalThis"
 
 type result = {
-  slots: dict<Component.t>,
-  components: dict<Component.t>,
+  slots: array<Component.t>,
+  components: array<Component.t>,
 }
 
 let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"]->Array.includes(name)
@@ -33,15 +33,15 @@ let load = async (paths: array<string>): result => {
 	open Array
   globalThis["van"] = miniVan
 
-  let slots = dict{}
-  let components = dict{}
+  let slots = []
+  let components = []
 
   await paths->asyncForEach(async path => {
 	  forEach(await Component.getAll(path), component => {
 			    if isSlot(component.name) {
-						slots->Dict.set(component.name, component.implementation)
+						slots->push(component)
 					} else {
-	     			components->Dict.set(component.name, component.implementation)
+	     			components->push(component)
 			    }
 		})
  })
@@ -53,11 +53,11 @@ let load = async (paths: array<string>): result => {
  * Renders each slot component to an HTML string by calling
  * `component().render()` (mini-van-plate server API).
  */
-let renderSlots = (slots: dict<Component.t>): dict<string> => {
+let renderSlots = (slots: array<Component.t>): dict<string> => {
   let rendered = dict{}
-  slots->Dict.toArray->Array.forEach(((name, comp)) => {
-    let html = comp(dict{})->Component.render
-    rendered->Dict.set(name, html)
+  slots->Array.forEach(slot => {
+    let html = slot.implementation(dict{})->Component.render
+    rendered->Dict.set(slot.name, html)
   })
   rendered
 }

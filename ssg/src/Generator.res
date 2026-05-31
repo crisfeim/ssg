@@ -14,7 +14,7 @@ let clientSrc = (componentPaths: array<string>): string => componentPaths
 
 let clientScript = (
   dynamicComponents: array<string>,
-  components: dict<Component.t>,
+  components: array<Component.t>,
   componentPaths: array<string>,
 ): string => {
 	open Array
@@ -22,12 +22,12 @@ let clientScript = (
   if length(dynamicComponents) === 0 { "" } else {
  		let registryEntries = dynamicComponents
       ->map(name => {
-        let key = Dict.keysToArray(components)->find(k =>
-            String.toLowerCase(k) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
+        let key = components->find(k =>
+            String.toLowerCase(k.name) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
           )
         switch key {
         | None => ""
-        | Some(k) => `registry["${name}"] = ${k}`
+        | Some(k) => `registry["${name}"] = ${k.implementation->Obj.magic}`
         }
       })
       ->join("\n")
