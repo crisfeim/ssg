@@ -131,7 +131,7 @@ let render = (md: string, components: array<Component.t>): result => {
 		switch getComponent(name, components) {
 		| None => Console.warn(`Component not found: ${name}`)
 		| Some(comp) =>
-			let isDynamic: bool = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
+			let isDynamic = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 			if isDynamic {
 				md := String.replace(md.contents, raw, componentPlaceholder(name, props))
 				if !Array.includes(dynamicComponents, name) {
