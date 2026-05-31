@@ -3,7 +3,7 @@
 
 type options = {
 	content: string,
-	slots: Slots.t,
+	slots: Slot.t,
 	css: array<string>,
 	js: array<string>,
 	clientScript: string,
@@ -167,15 +167,15 @@ let render = ({content, slots, css, js, clientScript, isServing}: options): stri
 	${styles}
 </head>
 <body>
-	${slots.header->SlotRenderer.innerHTML}
+	${slots.header->Slot.innerHTML}
 	<main>
 		<article>
-			${slots.pagehead->SlotRenderer.innerHTML}
+			${slots.pagehead->Slot.innerHTML}
 			${content}
-			${slots.pagefoot->SlotRenderer.innerHTML}
+			${slots.pagefoot->Slot.innerHTML}
 		</article>
 	</main>
-	${slots.footer->SlotRenderer.innerHTML}
+	${slots.footer->Slot.innerHTML}
 	${scripts}
 	${clientScript}
 	${hmrScript}

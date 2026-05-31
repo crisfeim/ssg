@@ -1,5 +1,17 @@
+type slot =
+| Header(string)
+| Pagehead(string)
+| Pagefoot(string)
+| Footer(string)
+
+type t = {
+	header?: slot,
+	pagehead?: slot,
+	pagefoot?: slot,
+	footer?: slot
+}
+
 let _innerHTML = slot => {
-	open Slots
   switch slot {
   | Header(html)   => `<header>${html}</header>`
   | Pagehead(html) => `<header>${html}</header>`
@@ -11,18 +23,17 @@ let _innerHTML = slot => {
 let innerHTML = slot => slot->Option.map(_innerHTML)->Option.getOr("")
 
 /**
- * Renders each slot component to an HTML string by calling
+ * Makes each slot component from an array of components by calling
  * `component().render()` (mini-van-plate server API).
  */
-let render = (components: array<Component.t>): Slots.t => {
-
+let make = (components: array<Component.t>): t => {
   components->Array.reduce(
     {
       header: ?None,
       pagehead: ?None,
       pagefoot: ?None,
       footer: ?None,
-    }: Slots.t,
+    },
     (acc, component) => {
       let html = component.implementation(dict{})->Component.render
 
