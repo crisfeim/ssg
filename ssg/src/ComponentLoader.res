@@ -1,5 +1,6 @@
 // Loads .van.js component files and classifies them as either
 // layout slots (Header, Footer, Pagehead, Pagefoot) or page components.
+open Foundation
 
 @module("mini-van-plate/van-plate") external miniVan: 'a = "default"
 @val external globalThis: {..} = "globalThis"
@@ -17,16 +18,6 @@ let isSlot = (name: string): bool => ["Header", "Footer", "Pagehead", "Pagefoot"
  *
  * A cache-bustinag query string is appended so changes are picked up in dev.
  */
-
-let asyncForEach = async (array, closure) => {
-  for i in 0 to array->Array.length - 1 {
-  	switch array->Array.get(i) {
-   	| None => ()
-    | Some(element) => await closure(element)
-   }
-  }
-}
-
 let load = async (paths: array<string>): result => {
 	open Array
 
