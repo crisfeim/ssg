@@ -51,12 +51,12 @@ document.querySelectorAll('[data-component]').forEach(el => {
 
 let generate = async (pagePath: string, srcRoot: string, ~isServing: bool): string => {
 	let files = Walker.walk(pagePath, srcRoot)
-  let {slots, components} = await Components.load(files.components)
+  let {slots, components} = await ComponentLoader.load(files.components)
 
   let raw = readFileSync(pagePath, "utf8")
   let {md, dynamicComponents} = Shortcodes.render(raw, components)
   let html = Markdown.parse(md)
-  let slots = Components.renderSlots(slots)
+  let slots = ComponentLoader.renderSlots(slots)
 
   let clientScript = clientScript(dynamicComponents, components, files.components)
 
