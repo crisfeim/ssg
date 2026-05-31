@@ -6,7 +6,7 @@ type request =
 
 module RequestParser = {
 	let parse = pathname => {
-		let isAsset = pathname->Regex.match(Regex.makeRegex(`\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|avif)$`, ""))->Nullable.toOption->Option.isSome
+		let isAsset = pathname->Regex.match(Regex.make(`\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|avif)$`))->Nullable.toOption->Option.isSome
 		if isAsset { Asset }
 		else { Index }
 	}

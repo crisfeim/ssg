@@ -8,7 +8,7 @@ type result = {
 // ─── Normalization ───────────────────────────────────────────────────────────
 
 let normalizeMultiline = (text: string): string => {
-	let re = makeRegex("\\[([A-Za-z][A-Za-z0-9-]*)\\n([\\s\\S]*?)\\]", "g")
+	let re = RegExp.fromStringWithFlags("\\[([A-Za-z][A-Za-z0-9-]*)\\n([\\s\\S]*?)\\]", ~flags="g")
 	text->replace(re, (_match, name, body) => {
 		let props =
 			body
@@ -21,8 +21,8 @@ let normalizeMultiline = (text: string): string => {
 }
 
 let stripCode = (text: string): string => {
-	let fences = makeRegex("```[\\s\\S]*?```", "g")
-	let inline = makeRegex("`[^`]*`", "g")
+	let fences = RegExp.fromStringWithFlags("```[\\s\\S]*?```", ~flags="g")
+	let inline = RegExp.fromStringWithFlags("`[^`]*`", ~flags="g")
 	text
 	->String.replaceRegExp(fences, "")
 	->String.replaceRegExp(inline, "")
@@ -32,7 +32,7 @@ let stripCode = (text: string): string => {
 
 let parseQuotedProps = (propsStr: string): dict<string> => {
 	let d = Dict.make()
-	let re = makeRegex("([a-z][a-z0-9-]*)=\"([^\"]*)\"", "gi")
+	let re = RegExp.fromStringWithFlags("([a-z][a-z0-9-]*)=\"([^\"]*)\"", ~flags="gi")
 	let continue = ref(true)
 	while continue.contents {
 		switch exec(re, propsStr)->Nullable.toOption {
@@ -50,7 +50,7 @@ let parseQuotedProps = (propsStr: string): dict<string> => {
 
 let parseColonProps = (propsStr: string): dict<string> => {
 	let d = Dict.make()
-	let re = makeRegex("([a-z][a-z0-9-]*):([^]*?)(?=\\s+[a-z][a-z0-9-]*:|$)", "gi")
+	let re = RegExp.fromStringWithFlags("([a-z][a-z0-9-]*):([^]*?)(?=\\s+[a-z][a-z0-9-]*:|$)", ~flags="gi")
 	let continue = ref(true)
 	while continue.contents {
 		switch exec(re, propsStr)->Nullable.toOption {
@@ -78,7 +78,7 @@ let parse = (text: string): array<shortcode> => {
 	let normalized = normalizeMultiline(text)
 	let stripped = stripCode(normalized)
 	let results = []
-	let re = makeRegex("\\[([A-Za-z][A-Za-z0-9-]*)([^\\]]*)\\](?!\\()", "g")
+	let re = RegExp.fromStringWithFlags("\\[([A-Za-z][A-Za-z0-9-]*)([^\\]]*)\\](?!\\()", ~flags="g")
 	let continue = ref(true)
 	while continue.contents {
 		switch exec(re, stripped)->Nullable.toOption {
@@ -106,7 +106,10 @@ let parse = (text: string): array<shortcode> => {
 
 // ─── Component helpers ───────────────────────────────────────────────────────
 
-let makeDataComponent = (name: string, props: dict<string>): string => {
+/**
+* Creates a placeholder that will be used for later hydration of dynamic components
+*/
+let componentPlaceholder = (name: string, props: dict<string>): string => {
 	let dataAttrs =
 		Dict.toArray(props)
 		->Array.map(((k, v)) => `data-${k}="${v}"`)
@@ -115,7 +118,7 @@ let makeDataComponent = (name: string, props: dict<string>): string => {
 }
 
 let getComponent = (name: string, components: array<Component.t>): option<Component.t> => {
-	let needle = name->String.replaceRegExp(makeRegex("-", "g"), "")->String.toLowerCase
+	let needle = name->String.replaceRegExp(RegExp.fromStringWithFlags("-", ~flags="g"), "")->String.toLowerCase
 	components->Array.find(c => String.toLowerCase(c.name) === needle)
 }
 
@@ -132,7 +135,7 @@ let render = (md: string, components: array<Component.t>): result => {
 		| Some(comp) =>
 			let isDynamic: bool = comp->Obj.magic->Dict.get("dynamic")->Option.getOr(false)
 			if isDynamic {
-				md := String.replace(md.contents, raw, makeDataComponent(name, props))
+				md := String.replace(md.contents, raw, componentPlaceholder(name, props))
 				if !(Array.includes(dynamicComponents, name)) {
 					Array.push(dynamicComponents, name)
 				}

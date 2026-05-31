@@ -6,10 +6,9 @@ let vanJsSource = `const van = (() => {let e,t,r,o,l,s,n=Object.getPrototypeOf,i
 `
 
 @send external replaceRegExpBy: (string, RegExp.t, string) => string = "replace"
-@new external makeRegex: (string, string) => RegExp.t = "RegExp"
 
 let clientSrc = (componentPaths: array<string>): string => componentPaths
-  ->Array.map(path => readFileSync(path, "utf8")->replaceRegExpBy(makeRegex("^export\\s+", "gm"), ""))
+  ->Array.map(path => readFileSync(path, "utf8")->replaceRegExpBy(Regex.make("^export\\s+", ~flags="gm"), ""))
   ->Array.join("\n")
 
 let clientScript = (
@@ -23,7 +22,7 @@ let clientScript = (
  		let registryEntries = dynamicComponents
       ->map(name => {
         let match = components->find(component =>
-            String.toLowerCase(component.name) === String.toLowerCase(name->replaceRegExpBy(makeRegex("-", "g"), ""))
+            String.toLowerCase(component.name) === String.toLowerCase(name->replaceRegExpBy(Regex.make("-", ~flags="g"), ""))
           )
         switch match {
         | None => ""

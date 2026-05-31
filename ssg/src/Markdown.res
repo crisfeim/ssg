@@ -14,7 +14,6 @@ let () = markedLib["use"](markedFootnote())
 /** marked(text) → HTML string */
 let markedRender = (text: string): string => markedLib["parse"](text)
 
-@new external makeRegex: (string, string) => RegExp.t = "RegExp"
 @send external regexTest: (RegExp.t, string) => bool = "test"
 @send external exec: (RegExp.t, string) => Nullable.t<RegExp.Result.t> = "exec"
 
@@ -36,8 +35,8 @@ type rec node =
  * Returns the id (if any) and list of classes.
  */
  let parseSelector = (selector: string): selector => {
-	let id_regex	= makeRegex("#([a-z][a-z0-9-_]*)", "")
-	let class_regex = makeRegex("\\.([a-z][a-z0-9-_]*)", "g")
+	let id_regex	= Regex.make("#([a-z][a-z0-9-_]*)")
+	let class_regex = Regex.make("\\.([a-z][a-z0-9-_]*)", ~flags="g")
 
 	let id = switch exec(id_regex, selector)->Nullable.toOption {
 	| None => None
@@ -63,7 +62,7 @@ type rec node =
 	{id, classes}
  }
 
- let isBlockSelector = (line: string): bool => makeRegex("^\\s*\\[([#.][\\w.\\-#]*)\\]\\s*$", "")
+ let isBlockSelector = (line: string): bool => Regex.make("^\\s*\\[([#.][\\w.\\-#]*)\\]\\s*$")
 	->regexTest(line)
 
  let extractSelector = (line: string): string => line
@@ -72,7 +71,7 @@ type rec node =
 
 /** Indentation level: each tab or pair of spaces counts as 1 unit. */
 let indentLevel = (line: string): int => {
-	let indent = switch exec(makeRegex("^(\\s*)", ""), line)->Nullable.toOption {
+	let indent = switch exec(Regex.make("^(\\s*)"), line)->Nullable.toOption {
 		| None => ""
 		| Some(m) =>
 		switch RegExp.Result.matches(m)[0] {
