@@ -1,5 +1,3 @@
-open Regex
-
 type result = {
 	md: string,
 	dynamicComponents: array<string>,
@@ -9,7 +7,7 @@ type result = {
 
 let normalizeMultiline = (text: string): string => {
 	let re = Regex.make("\\[([A-Za-z][A-Za-z0-9-]*)\\n([\\s\\S]*?)\\]", ~flags="g")
-	text->replace(re, (_match, name, body) => {
+	text->Regex.replace(re, (_match, name, body) => {
 		let props =
 			body
 			->String.split("\n")
@@ -35,7 +33,7 @@ let parseQuotedProps = (propsStr: string): dict<string> => {
 	let re = Regex.make("([a-z][a-z0-9-]*)=\"([^\"]*)\"", ~flags="gi")
 	let continue = ref(true)
 	while continue.contents {
-		switch exec(re, propsStr)->Nullable.toOption {
+		switch Regex.exec(re, propsStr) {
 		| None => continue := false
 		| Some(m) =>
 			let captures = RegExp.Result.matches(m)
@@ -53,7 +51,7 @@ let parseColonProps = (propsStr: string): dict<string> => {
 	let re = Regex.make("([a-z][a-z0-9-]*):([^]*?)(?=\\s+[a-z][a-z0-9-]*:|$)", ~flags="gi")
 	let continue = ref(true)
 	while continue.contents {
-		switch exec(re, propsStr)->Nullable.toOption {
+		switch Regex.exec(re, propsStr) {
 		| None => continue := false
 		| Some(m) =>
 			let captures = RegExp.Result.matches(m)
@@ -81,7 +79,7 @@ let parse = (text: string): array<shortcode> => {
 	let re = Regex.make("\\[([A-Za-z][A-Za-z0-9-]*)([^\\]]*)\\](?!\\()", ~flags="g")
 	let continue = ref(true)
 	while continue.contents {
-		switch exec(re, stripped)->Nullable.toOption {
+		switch Regex.exec(re, stripped) {
 		| None => continue := false
 		| Some(m) =>
 			let raw = RegExp.Result.fullMatch(m)
