@@ -133,13 +133,12 @@ let render = (md: string, components: array<Component.t>): result => {
 		| None => Console.warn(`Component not found: ${name}`)
 		| Some(comp) =>
 			if comp.isDynamic {
-				md := String.replace(md.contents, raw, componentPlaceholder(name, props))
+				md := md.contents->String.replace(raw, componentPlaceholder(name, props))
 				if !(dynamicComponents->includes(name)) {
 					dynamicComponents->push(name)
 				}
 			} else {
-				let rendered: string = MiniVan.render(comp, props)
-				md := String.replace(md.contents, raw, rendered)
+				md := md.contents->String.replace(raw, MiniVan.render(comp, props))
 			}
 		}
 	})
